@@ -3,87 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn Together · ChimptonChinese Companion</title>
+<title>ChimptonChinese · Companion</title>
+<script>
+try {
+  const t = localStorage.getItem('chimpton_companion_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+} catch {}
+</script>
 <style>
   :root {
-    --bg:#0d1017; --card:#151a26; --raise:rgba(255,255,255,.05); --line:rgba(255,255,255,.14);
-    --fg:#f5f6f8; --muted:#9ea7b8; --brand:#7a68f5; --brand-soft:rgba(122,104,245,.18);
-    --good:#4fd884; --good-soft:rgba(79,216,132,.16); --bad:#ff7070; --bad-soft:rgba(255,112,112,.14);
-    --t1:#ff8080; --t2:#f6c453; --t3:#4fd884; --t4:#6cb8ff; --t5:#9ea7b8;
-    --cjk:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ef, #141311);
+    --surface: light-dark(#fffdf9, #1c1b18);
+    --sunken: light-dark(#efece5, #191815);
+    --hover: light-dark(#e9e5dc, #27251f);
+    --btn: light-dark(#e9e5dc, #2a2823);
+    --btn-hover: light-dark(#dfd9cd, #35322b);
+    --fg: light-dark(#1d1b18, #ece8e1);
+    --fg-soft: light-dark(#3f3b35, #cbc5bb);
+    --muted: light-dark(#5f5a52, #a39d93);
+    --line: light-dark(#e2ddd3, #33302a);
+    --line-strong: light-dark(#8a847a, #716b61);
+    --accent: light-dark(#17694f, #5fd0a8);
+    --accent-hover: light-dark(#115440, #7adbb8);
+    --accent-soft: light-dark(#dcefe7, #1b3529);
+    --primary: light-dark(#17694f, #267a5d);
+    --primary-fg: light-dark(#ffffff, #f4fbf8);
+    --primary-hover: light-dark(#115440, #2d8a6a);
+    --danger: light-dark(#a52a22, #ff8a80);
+    --danger-soft: light-dark(#f8e1dd, #3d1f1b);
+    --track: light-dark(#e7e3da, #2c2a25);
+    --focus: light-dark(#0b57d0, #9cc4ff);
+    --t1: light-dark(#b3261e, #ff8f85);
+    --t2: light-dark(#9a5200, #f4b25e);
+    --t3: light-dark(#2b7a2f, #85d18c);
+    --t4: light-dark(#1f5cb8, #8cb9ff);
+    --t5: light-dark(#625d55, #a8a296);
+    --font-ui: "Segoe UI", system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --font-zh: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --shadow-sm: 0 1px 2px light-dark(rgb(20 24 30 / 0.06), rgb(0 0 0 / 0.35));
   }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(circle at top left, rgba(122,104,245,.14), transparent 46%), var(--bg); color:var(--fg); line-height:1.45; min-height:100vh; }
-  header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:rgba(13,16,23,.85); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
-  header h1 { margin:0; font-size:19px; letter-spacing:-0.01em; }
-  header .sub { color:var(--muted); font-size:13px; margin-top:2px; }
-  .head-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .toolbar { max-width:860px; margin:16px auto 0; padding:0 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-  nav { display:flex; gap:6px; flex-wrap:wrap; }
-  nav button, .btn { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:9px 14px; font:inherit; font-size:14px; cursor:pointer; transition:transform .12s ease, border-color .15s ease, background .15s ease; }
-  nav button:hover, .btn:hover { border-color:rgba(255,255,255,.32); }
-  nav button:active, .btn:active { transform:scale(.98); }
-  nav button.active, .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600; }
-  .btn.good { border-color:var(--good); color:var(--good); background:var(--good-soft); font-weight:600; }
-  .btn.bad { border-color:var(--bad); color:var(--bad); background:var(--bad-soft); font-weight:600; }
-  .btn.ghost { background:transparent; }
-  .btn.sm { padding:6px 10px; font-size:13px; border-radius:8px; }
-  main { max-width:860px; margin:0 auto; padding:14px 20px 24px; }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 12px 32px rgba(0,0,0,.28); animation:pop .2s ease; }
-  @keyframes pop { from { opacity:.6; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 var(--font-ui); background:var(--bg); color:var(--fg); min-height:100vh; }
+  a { color:var(--accent); text-underline-offset:2px; }
+  a:hover { color:var(--accent-hover); }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; border-radius:6px; }
+  [hidden] { display:none !important; }
+
+  .wrap { max-width:900px; margin:0 auto; padding:0 20px; }
+  header { border-bottom:1px solid var(--line); background:var(--surface); }
+  .head-inner { max-width:900px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .brand h1 { margin:0; font-size:18px; font-weight:600; letter-spacing:-0.01em; }
+  .brand .tag { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:1px 6px; }
+  .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .head-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+
+  .btn { background:var(--btn); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:7px 13px; font:inherit; font-size:14px; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+  .btn:hover { background:var(--btn-hover); border-color:var(--line-strong); color:var(--fg); }
+  .btn.primary { background:var(--primary); border-color:var(--primary); color:var(--primary-fg); }
+  .btn.primary:hover { background:var(--primary-hover); border-color:var(--primary-hover); color:var(--primary-fg); }
+  .btn.good { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .btn.good:hover { background:var(--accent-soft); }
+  .btn.bad { background:var(--danger-soft); border-color:var(--danger); color:var(--danger); }
+  .btn.ghost { background:transparent; border-color:transparent; color:var(--muted); }
+  .btn.ghost:hover { background:var(--hover); border-color:var(--line); color:var(--fg); }
+  .btn.sm { padding:5px 10px; font-size:13px; border-radius:6px; }
+
+  .toolbar { max-width:900px; margin:0 auto; padding:0 20px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--bg); }
+  nav { display:flex; gap:2px; flex-wrap:wrap; margin-bottom:-1px; }
+  nav button { background:transparent; color:var(--muted); border:0; border-bottom:2px solid transparent; padding:11px 12px; font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
+  nav button:hover { color:var(--fg); }
+  nav button.active { color:var(--fg); border-bottom-color:var(--accent); font-weight:600; }
+
+  select, input[type="search"] { background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font:inherit; font-size:13px; }
+  .toolbar select { margin:6px 0; }
+
+  .guide-box { max-width:900px; margin:14px auto 0; padding:0 20px; }
+  .guide-inner { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px; display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; }
+  .g-item { padding:8px 10px; border-radius:6px; background:var(--sunken); font-size:13px; color:var(--fg-soft); }
+  .g-item b { display:block; font-size:14px; margin-bottom:2px; }
+
+  main { max-width:900px; margin:0 auto; padding:20px 20px 28px; }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:var(--shadow-sm); }
   .center { text-align:center; }
-  .top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
-  .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--raise); color:var(--muted); }
-  .pill.streak { border-color:var(--good); background:var(--good-soft); color:var(--good); }
-  .pill.brand { border-color:var(--brand); background:var(--brand-soft); color:#d8d2ff; }
-  .prog-track { width:100%; height:6px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden; margin-bottom:18px; }
-  .prog-fill { height:100%; background:linear-gradient(90deg, var(--brand), var(--good)); transition:width .25s ease; }
-  .card-tap { padding:18px 12px; border-radius:12px; border:1px dashed transparent; cursor:pointer; transition:background .15s ease, border-color .15s ease; }
-  .card-tap:hover { background:var(--raise); border-color:var(--line); }
-  .zh { font-size:64px; line-height:1.15; font-family:var(--cjk); letter-spacing:0.02em; }
-  .py { font-size:26px; font-weight:600; margin-top:6px; }
-  .en { font-size:20px; margin-top:8px; color:var(--fg); }
+
+  .top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+  .meta-tag { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500; border:1px solid var(--line); background:var(--sunken); color:var(--muted); }
+  .meta-tag.accent { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+
+  .prog-track { width:100%; height:4px; border-radius:999px; background:var(--track); overflow:hidden; margin-bottom:20px; }
+  .prog-fill { height:100%; background:var(--accent); transition:width .2s ease; }
+
+  .walk-rail { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .walk-steps { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+  .wstep { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; border:1px solid transparent; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+  .wstep:hover { background:var(--hover); color:var(--fg); }
+  .wstep.active { border-color:var(--line); background:var(--sunken); color:var(--fg); font-weight:600; }
+  .wstep.done { color:var(--accent); }
+
+  .card-tap { padding:16px 12px; border-radius:10px; border:1px dashed transparent; cursor:pointer; }
+  .card-tap:hover { background:var(--sunken); border-color:var(--line); }
+  .zh { font-size:64px; line-height:1.15; font-family:var(--font-zh); }
+  .py { font-size:24px; font-weight:600; margin-top:6px; }
+  .en { font-size:18px; margin-top:8px; color:var(--fg); }
   .tone-1 { color:var(--t1); } .tone-2 { color:var(--t2); } .tone-3 { color:var(--t3); } .tone-4 { color:var(--t4); } .tone-5 { color:var(--t5); }
-  .ex { margin:16px auto 0; max-width:560px; padding:12px 16px; border-left:3px solid var(--brand); background:var(--raise); text-align:left; border-radius:0 10px 10px 0; }
-  .ex .zh-ex { font-size:22px; font-family:var(--cjk); }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:16px; }
-  .quiz-opts { display:grid; grid-template-columns:1fr; gap:10px; max-width:520px; margin:18px auto 0; text-align:left; }
-  .q-opt { display:flex; align-items:center; gap:12px; width:100%; padding:13px 16px; background:var(--raise); border:1.5px solid var(--line); border-radius:12px; color:var(--fg); font:inherit; font-size:16px; cursor:pointer; transition:border-color .15s ease, background .15s ease; }
-  .q-opt:hover:not(:disabled) { border-color:var(--brand); background:var(--brand-soft); }
-  .q-opt .key { flex:none; width:28px; height:28px; border-radius:7px; display:grid; place-items:center; font-weight:700; font-size:13px; background:rgba(255,255,255,.1); color:var(--t4); text-transform:uppercase; }
-  .q-opt.right { border-color:var(--good); background:var(--good-soft); }
-  .q-opt.right .key { background:var(--good); color:#04170b; }
-  .q-opt.wrong { border-color:var(--bad); background:var(--bad-soft); }
-  .q-opt.wrong .key { background:var(--bad); color:#1f0505; }
+  .ex { margin:18px auto 0; max-width:540px; padding:12px 16px; border-left:3px solid var(--accent); background:var(--sunken); text-align:left; border-radius:0 8px 8px 0; }
+  .ex .zh-ex { font-size:21px; font-family:var(--font-zh); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:18px; }
+
+  .quiz-opts { display:grid; grid-template-columns:1fr; gap:8px; max-width:500px; margin:18px auto 0; text-align:left; }
+  .q-opt { display:flex; align-items:center; gap:12px; width:100%; padding:11px 14px; background:var(--sunken); border:1px solid var(--line); border-radius:8px; color:var(--fg); font:inherit; font-size:15px; cursor:pointer; }
+  .q-opt:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-soft); }
+  .q-opt .key { flex:none; width:26px; height:26px; border-radius:5px; display:grid; place-items:center; font-weight:600; font-size:13px; background:var(--surface); border:1px solid var(--line); color:var(--muted); text-transform:uppercase; font-family:var(--font-mono); }
+  .q-opt.right { border-color:var(--accent); background:var(--accent-soft); }
+  .q-opt.right .key { background:var(--primary); border-color:var(--primary); color:var(--primary-fg); }
+  .q-opt.wrong { border-color:var(--danger); background:var(--danger-soft); }
+  .q-opt.wrong .key { background:var(--danger); border-color:var(--danger); color:#fff; }
   .q-opt.dim { opacity:.45; }
-  .tone-slots { display:flex; gap:12px; justify-content:center; margin:14px 0; }
-  .slot { width:58px; height:58px; border-radius:12px; border:2px solid var(--line); background:var(--raise); display:grid; place-items:center; font-size:26px; font-weight:800; }
-  .slot.active { border-color:var(--brand); background:var(--brand-soft); }
-  .tone-pads { display:grid; grid-template-columns:repeat(5, minmax(52px, 1fr)); gap:8px; max-width:460px; margin:14px auto 0; }
-  .tpad { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px; border-radius:12px; border:1.5px solid var(--line); background:var(--raise); color:var(--fg); cursor:pointer; font:inherit; }
-  .tpad:hover { border-color:var(--brand); background:var(--brand-soft); }
+
+  .tone-slots { display:flex; gap:10px; justify-content:center; margin:14px 0; }
+  .slot { width:54px; height:54px; border-radius:8px; border:1.5px solid var(--line); background:var(--sunken); display:grid; place-items:center; font-size:24px; font-weight:700; }
+  .slot.active { border-color:var(--accent); background:var(--accent-soft); }
+  .tone-pads { display:grid; grid-template-columns:repeat(5, minmax(52px, 1fr)); gap:8px; max-width:440px; margin:14px auto 0; }
+  .tpad { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px; border-radius:8px; border:1px solid var(--line); background:var(--sunken); color:var(--fg); cursor:pointer; font:inherit; }
+  .tpad:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-soft); }
   .tpad b { font-size:20px; }
   .tpad small { font-size:11px; color:var(--muted); }
-  .walk-rail { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--line); }
-  .walk-pills { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .wpill { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:var(--raise); color:var(--muted); font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
-  .wpill.active { border-color:var(--brand); background:var(--brand-soft); color:#fff; }
-  .wpill.done { border-color:var(--good); color:var(--good); }
-  .guide-box { max-width:860px; margin:12px auto 0; padding:0 20px; }
-  .guide-inner { background:var(--card); border:1px solid var(--brand); border-radius:12px; padding:14px 18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:10px; }
-  .g-item { padding:8px 10px; border-radius:8px; background:var(--raise); font-size:13px; }
-  .g-item b { display:block; font-size:15px; }
+
   .list { display:grid; grid-template-columns:repeat(auto-fill, minmax(235px, 1fr)); gap:10px; margin-top:14px; }
-  .wcard { background:var(--raise); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; }
-  .wcard.seen { border-color:rgba(79,216,132,.4); }
+  .wcard { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; }
+  .wcard.seen { border-color:var(--accent); }
   .wcard .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .wcard .hz { font-size:30px; font-family:var(--cjk); }
+  .wcard .hz { font-size:28px; font-family:var(--font-zh); }
   .wcard .p { font-size:15px; font-weight:600; }
   .wcard .m { color:var(--muted); font-size:14px; }
+
+  .prose { max-width:65ch; color:var(--fg-soft); font-size:14px; margin:0; }
+  .sec-head { margin:28px 0 10px; font-size:16px; font-weight:600; padding-top:20px; border-top:1px solid var(--line); }
+  .path-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:12px; margin-top:16px; }
+  .path-card { background:var(--sunken); border:1px solid var(--line); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:6px; }
+  .path-card .pace { font-size:12px; color:var(--muted); font-weight:500; }
+  .path-card h3 { margin:0; font-size:15px; font-weight:600; }
+  .path-card ul { margin:4px 0 0; padding-left:18px; color:var(--fg-soft); font-size:13px; display:flex; flex-direction:column; gap:5px; }
+  .path-card code { font-family:var(--font-mono); font-size:12px; background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+
+  .tutor-box { margin-top:18px; padding:18px 20px; border-radius:10px; border:1px solid var(--line); border-left:3px solid var(--accent); background:var(--sunken); }
+  .tutor-box h3 { margin:0 0 6px; font-size:16px; font-weight:600; }
+  .tutor-steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:14px 0 4px; }
+  .tutor-step { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; color:var(--fg-soft); }
+  .tutor-step b { display:block; color:var(--fg); margin-bottom:4px; font-size:13px; font-weight:600; }
+
+  .check-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:8px; margin-top:10px; }
+  .check-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--sunken); cursor:pointer; font-size:13px; text-align:left; color:var(--fg); font-family:inherit; }
+  .check-item:hover { border-color:var(--line-strong); }
+  .check-item.done { border-color:var(--accent); background:var(--accent-soft); }
+  .check-box { flex:none; width:18px; height:18px; border-radius:4px; border:1.5px solid var(--line-strong); background:var(--surface); display:grid; place-items:center; font-size:12px; font-weight:700; margin-top:2px; }
+  .check-item.done .check-box { border-color:var(--primary); background:var(--primary); color:var(--primary-fg); }
+
+  .res-filters { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; }
+  .res-filters .wstep { border:1px solid var(--line); background:var(--surface); }
+  .res-filters .wstep.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+  .res-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(265px, 1fr)); gap:10px; }
+  .res-card { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:8px; justify-content:space-between; }
+  .res-card h4 { margin:0; font-size:14px; font-weight:600; line-height:1.35; }
+  .res-card h4 a { color:var(--fg); text-decoration:none; }
+  .res-card h4 a:hover { color:var(--accent); text-decoration:underline; }
+  .res-meta { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .res-links { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:2px; font-size:13px; }
+  .res-links a { text-decoration:none; font-weight:500; }
+  .res-links a:hover { text-decoration:underline; }
+
   .muted { color:var(--muted); font-size:13px; }
-  .kbd { display:inline-block; padding:1px 6px; border-radius:5px; border:1px solid var(--line); background:var(--raise); font-size:12px; font-family:ui-monospace,monospace; color:var(--fg); }
-  select, input[type="search"] { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:9px; padding:8px 11px; font:inherit; font-size:14px; }
-  footer { max-width:860px; margin:12px auto 32px; padding:0 20px; color:var(--muted); font-size:12px; line-height:1.5; }
+  .kbd { display:inline-block; padding:1px 5px; border-radius:4px; border:1px solid var(--line); background:var(--sunken); font-size:12px; font-family:var(--font-mono); color:var(--fg-soft); }
+  footer { max-width:900px; margin:8px auto 32px; padding:0 20px; color:var(--muted); font-size:12px; line-height:1.5; }
   @media (max-width: 560px) {
     .zh { font-size:50px; }
     .panel { padding:18px 14px; }
@@ -93,31 +189,38 @@
 </head>
 <body>
 <header>
-  <div>
-    <h1>ChimptonChinese · Learn Together</h1>
-    <div class="sub" id="meta">Loading study pack…</div>
-  </div>
-  <div class="head-actions">
-    <button type="button" class="btn sm ghost" id="btn-guide">? Tone guide</button>
-    <button type="button" class="btn sm ghost" id="btn-sfx">Sound: On</button>
+  <div class="head-inner">
+    <div>
+      <div class="brand">
+        <h1>ChimptonChinese</h1>
+        <span class="tag">companion</span>
+      </div>
+      <div class="sub" id="meta">Loading word list…</div>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn sm ghost" id="btn-guide">Tone guide</button>
+      <button type="button" class="btn sm ghost" id="btn-sfx">Sound: on</button>
+      <button type="button" class="btn sm ghost" id="btn-theme">Theme</button>
+    </div>
   </div>
 </header>
 <div class="guide-box" id="guide-box" hidden>
   <div class="guide-inner">
-    <div class="g-item"><b class="tone-1">1 · High (mā)</b>Flat and steady high pitch</div>
+    <div class="g-item"><b class="tone-1">1 · High (mā)</b>Steady and high</div>
     <div class="g-item"><b class="tone-2">2 · Rising (má)</b>Rises like asking "what?"</div>
-    <div class="g-item"><b class="tone-3">3 · Low (mǎ)</b>Stays low (dips when alone)</div>
-    <div class="g-item"><b class="tone-4">4 · Falling (mà)</b>Crisp drop from high to low</div>
+    <div class="g-item"><b class="tone-3">3 · Low (mǎ)</b>Low (dips when said alone)</div>
+    <div class="g-item"><b class="tone-4">4 · Falling (mà)</b>Sharp drop from high to low</div>
     <div class="g-item"><b class="tone-5">5 · Neutral (ma)</b>Short and light (type 5 or 0)</div>
   </div>
 </div>
 <div class="toolbar">
   <nav>
-    <button type="button" id="tab-walk" class="active">Guided Walkthrough</button>
-    <button type="button" id="tab-quiz">Stream Quiz (a/b/c)</button>
+    <button type="button" id="tab-walk" class="active">Walkthrough</button>
+    <button type="button" id="tab-quiz">Quiz</button>
     <button type="button" id="tab-flash">Flashcards</button>
-    <button type="button" id="tab-tones">Tone Duel</button>
-    <button type="button" id="tab-cram">Cram Sheet</button>
+    <button type="button" id="tab-tones">Tones</button>
+    <button type="button" id="tab-cram">Word list</button>
+    <button type="button" id="tab-paths">Study guide</button>
   </nav>
   <select id="wk-global" aria-label="Choose week"></select>
 </div>
@@ -127,14 +230,17 @@
 <script>
 const KEY = 'chimpton_companion_v1';
 const WALK_KEY = 'chimpton_companion_walk_v1';
+const STARTER_KEY = 'chimpton_companion_starter_v1';
+const THEME_KEY = 'chimpton_companion_theme';
 let DATA = null;
 let TAB = 'walk';
 let WEEK_FILTER = 'current';
 let CRAM_QUERY = '';
+let RES_CAT = 'all';
 let SFX_ON = true;
 let AUDIO_CTX = null;
 
-// Guided Walkthrough state (Step 0: Meet words, Step 1: Tone warm-up, Step 2: Stream Quiz, Step 3: Ready!)
+// Walkthrough state (0: Meet words, 1: Tones, 2: Quiz, 3: Done)
 let WALK = { step: 0, meetIdx: 0, toneDone: 0, toneRight: 0, toneTarget: 5, quizRight: 0, quizTotal: 0 };
 
 // Flashcard state
@@ -143,10 +249,10 @@ let FLASH_SHOWN = false;
 let FLASH_STREAK = 0;
 let FLASH_FORCE_ALL = false;
 
-// Stream Quiz (a/b/c) state
+// Quiz state
 let QUIZ = null;
 
-// Tone Duel state
+// Tone drill state
 let TONE_ITEM = null;
 let TONE_DIGITS = [];
 let TONE_RESULT = null;
@@ -157,8 +263,25 @@ const loadProg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{
 const saveProg = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} };
 const loadWalkDone = () => { try { return JSON.parse(localStorage.getItem(WALK_KEY) || '{}'); } catch { return {}; } };
 const markWalkDone = (wk) => { const d = loadWalkDone(); d[String(wk)] = Date.now(); try { localStorage.setItem(WALK_KEY, JSON.stringify(d)); } catch {} };
+const loadStarter = () => { try { return JSON.parse(localStorage.getItem(STARTER_KEY) || '{}'); } catch { return {}; } };
+const toggleStarter = (id) => { const d = loadStarter(); d[id] = !d[id]; try { localStorage.setItem(STARTER_KEY, JSON.stringify(d)); } catch {} };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 const play = (src) => { if (!src) return; player.src = src; player.currentTime = 0; player.play().catch(() => {}); };
+
+function syncThemeBtn() {
+  const cur = document.documentElement.dataset.theme;
+  const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.getElementById('btn-theme').textContent = dark ? 'Light mode' : 'Dark mode';
+}
+syncThemeBtn();
+document.getElementById('btn-theme').onclick = () => {
+  const cur = document.documentElement.dataset.theme;
+  const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  syncThemeBtn();
+};
 
 function chime(kind) {
   if (!SFX_ON) return;
@@ -174,7 +297,7 @@ function chime(kind) {
       o.frequency.value = freq;
       const t = ctx.currentTime + i * 0.08;
       g.gain.setValueAtTime(0.001, t);
-      g.gain.exponentialRampToValueAtTime(0.08, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
       o.connect(g).connect(ctx.destination);
       o.start(t);
@@ -250,26 +373,26 @@ function walkAdvanceStep(nextStep) {
 }
 
 function walkRailHtml() {
-  const names = ['1. Meet words', '2. Tone warm-up', '3. Stream quiz', '4. Ready!'];
+  const names = ['1. Meet words', '2. Tone check', '3. Quiz', '4. Done'];
   return '<div class="walk-rail">' +
-    '<div class="walk-pills">' + names.map((lbl, i) =>
-      '<button type="button" class="wpill' + (WALK.step === i ? ' active' : i < WALK.step ? ' done' : '') + '" data-ws="' + i + '">' + (i < WALK.step ? '✓ ' : '') + lbl + '</button>'
+    '<div class="walk-steps">' + names.map((lbl, i) =>
+      '<button type="button" class="wstep' + (WALK.step === i ? ' active' : i < WALK.step ? ' done' : '') + '" data-ws="' + i + '">' + (i < WALK.step ? '✓ ' : '') + lbl + '</button>'
     ).join('') + '</div>' +
-    (WALK.step < 3 ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip to next step →</button>' : '') +
+    (WALK.step < 3 ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip step →</button>' : '') +
     '</div>';
 }
 
 function bindWalkRail(el) {
-  el.querySelectorAll('.wpill').forEach((b) => b.onclick = () => walkAdvanceStep(Number(b.dataset.ws)));
+  el.querySelectorAll('.wstep[data-ws]').forEach((b) => b.onclick = () => walkAdvanceStep(Number(b.dataset.ws)));
   document.getElementById('w-skip-step')?.addEventListener('click', () => walkAdvanceStep(WALK.step + 1));
 }
 
 function renderWalk(el) {
   const words = filteredWords();
   const wkLabel = WEEK_FILTER === 'all' ? 'All weeks' : 'Week ' + activeWeekNum();
-  if (!words.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words exported for this selection yet.</p></div>'; return; }
+  if (!words.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this selection yet.</p></div>'; return; }
 
-  // Step 0: Guided Meet the Words (one card at a time with pinyin, audio, notes, example)
+  // Step 0: Meet the words
   if (WALK.step === 0) {
     const idx = Math.min(WALK.meetIdx, words.length - 1);
     const w = words[idx];
@@ -279,18 +402,18 @@ function renderWalk(el) {
     const ex = w.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(w.example.text) + '</div><div class="muted">' + colorPinyin(w.example.pinyin) + ' · ' + esc(w.example.english) + '</div></div>' : '';
     el.innerHTML = '<div class="panel center">' +
       walkRailHtml() +
-      '<div class="top-bar"><span class="pill brand">' + esc(wkLabel) + ' · Word ' + (idx + 1) + ' of ' + words.length + '</span><span class="pill">Listen & say it aloud</span></div>' +
+      '<div class="top-bar"><span>' + esc(wkLabel) + ' · Word ' + (idx + 1) + ' of ' + words.length + '</span><span>Listen and say it aloud</span></div>' +
       '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
       '<div class="zh" lang="zh-Hans">' + esc(w.word) + '</div>' +
       '<div class="py">' + colorPinyin(w.pinyin) + '</div>' +
       '<div class="en">' + esc(w.meaning) + '</div>' +
       notes + ex +
       '<div class="row">' +
-        (idx > 0 ? '<button class="btn" id="w-prev">← Back</button>' : '') +
+        (idx > 0 ? '<button class="btn" id="w-prev">Back</button>' : '') +
         (w.audio ? '<button class="btn" id="w-play">Play audio (<span class="kbd">R</span>)</button>' : '') +
-        '<button class="btn primary" id="w-next">' + (isLast ? 'Finish words → Tone warm-up' : 'Got it · Next word →') + '</button>' +
+        '<button class="btn primary" id="w-next">' + (isLast ? 'Continue to tone check →' : 'Next word →') + '</button>' +
       '</div>' +
-      '<p class="muted" style="margin-top:12px">Press <span class="kbd">Enter</span> or <span class="kbd">Space</span> for the next word</p>' +
+      '<p class="muted" style="margin-top:12px"><span class="kbd">Enter</span> or <span class="kbd">Space</span> for the next word</p>' +
       '</div>';
     bindWalkRail(el);
     document.getElementById('w-play')?.addEventListener('click', () => play(w.audio));
@@ -304,37 +427,39 @@ function renderWalk(el) {
     return;
   }
 
-  // Step 1: Guided 5-prompt Tone Warm-up
+  // Step 1: Tone check
   if (WALK.step === 1) {
     renderTones(el, true);
     return;
   }
 
-  // Step 2: Guided Stream Quiz (a/b/c)
+  // Step 2: Quiz
   if (WALK.step === 2) {
     renderQuiz(el, true);
     return;
   }
 
-  // Step 3: Walkthrough complete celebration
+  // Step 3: Done
   const nextWk = DATA.weeks.find((x) => x.week === activeWeekNum() + 1);
   el.innerHTML = '<div class="panel center">' +
     walkRailHtml() +
     '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
-    '<div class="pill streak">' + esc(wkLabel) + ' Walkthrough Complete!</div>' +
-    '<div class="zh" style="margin-top:12px">✓</div>' +
-    '<p class="en">You met ' + words.length + ' words and warmed up for tonight\'s live games.</p>' +
+    '<span class="meta-tag accent">' + esc(wkLabel) + ' finished</span>' +
+    '<div class="zh" style="margin-top:10px;color:var(--accent)">✓</div>' +
+    '<p class="en">You went through all ' + words.length + ' words for ' + esc(wkLabel) + '.</p>' +
     '<p class="muted">' +
-      (WALK.toneDone ? 'Tone warm-up: ' + WALK.toneRight + '/' + WALK.toneDone + ' · ' : '') +
-      (WALK.quizTotal ? 'Stream Quiz: ' + WALK.quizRight + '/' + WALK.quizTotal : 'Ready to play along in chat!') +
+      (WALK.toneDone ? 'Tone check: ' + WALK.toneRight + '/' + WALK.toneDone + (WALK.quizTotal ? ' · ' : '') : '') +
+      (WALK.quizTotal ? 'Quiz: ' + WALK.quizRight + '/' + WALK.quizTotal : 'Keep the word list open during stream if you want a quick reference.') +
     '</p>' +
     '<div class="row">' +
-      '<button class="btn primary" id="w-cram">Open Cram Sheet</button>' +
-      (nextWk ? '<button class="btn good" id="w-next-wk">Start Week ' + nextWk.week + ' →</button>' : '') +
-      '<button class="btn" id="w-restart">Run walkthrough again</button>' +
+      '<button class="btn primary" id="w-cram">Open word list</button>' +
+      (nextWk ? '<button class="btn good" id="w-next-wk">Week ' + nextWk.week + ' →</button>' : '') +
+      '<button class="btn" id="w-paths">Study guide &amp; tools</button>' +
+      '<button class="btn ghost" id="w-restart">Run again</button>' +
     '</div></div>';
   bindWalkRail(el);
   document.getElementById('w-cram').onclick = () => { TAB = 'cram'; render(); };
+  document.getElementById('w-paths').onclick = () => { TAB = 'paths'; render(); };
   document.getElementById('w-restart').onclick = () => { resetWalk(); render(); };
   document.getElementById('w-next-wk')?.addEventListener('click', () => {
     WEEK_FILTER = String(nextWk.week);
@@ -344,7 +469,7 @@ function renderWalk(el) {
   });
 }
 
-// ---- Tab 1: Stream Quiz (a/b/c) -------------------------------------------
+// ---- Tab 1: Quiz (a/b/c) --------------------------------------------------
 function startQuiz() {
   const pool = filteredWords();
   const all = DATA.words;
@@ -405,17 +530,17 @@ function nextQuiz() {
 
 function renderQuiz(el, inWalk = false) {
   if (!QUIZ) startQuiz();
-  if (!QUIZ) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">Need at least 3 exported words for Stream Quiz.</p></div>'; if (inWalk) bindWalkRail(el); return; }
+  if (!QUIZ) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">At least 3 words are needed for the quiz.</p></div>'; if (inWalk) bindWalkRail(el); return; }
   const pct = Math.round(((QUIZ.done ? QUIZ.qs.length : QUIZ.idx) / QUIZ.qs.length) * 100);
   if (QUIZ.done && !inWalk) {
     const share = Math.round((QUIZ.right / QUIZ.qs.length) * 100);
     el.innerHTML = '<div class="panel center">' +
       '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
-      '<div class="pill brand">Stream Quiz Complete</div>' +
-      '<div class="zh" style="margin-top:12px">' + QUIZ.right + ' / ' + QUIZ.qs.length + '</div>' +
-      '<p class="en">' + (share >= 80 ? 'You are ready for tonight\'s live stream!' : share >= 50 ? 'Solid warm-up — run one more round to lock them in.' : 'Great start — hit the Cram Sheet or Flashcards and try again!') + '</p>' +
-      (QUIZ.best >= 3 ? '<p class="muted">Best streak: ' + QUIZ.best + ' in a row</p>' : '') +
-      '<div class="row"><button class="btn primary" id="q-again">Play another round</button><button class="btn" id="q-cram">Review Cram Sheet</button></div>' +
+      '<span class="meta-tag accent">Quiz finished</span>' +
+      '<div class="zh" style="margin-top:10px">' + QUIZ.right + ' / ' + QUIZ.qs.length + '</div>' +
+      '<p class="en">' + (share >= 80 ? 'Most of these are sticking.' : share >= 50 ? 'Run one more round to sharpen the misses.' : 'Check the word list or flashcards, then try another round.') + '</p>' +
+      (QUIZ.best >= 3 ? '<p class="muted">Longest streak: ' + QUIZ.best + '</p>' : '') +
+      '<div class="row"><button class="btn primary" id="q-again">Another round</button><button class="btn" id="q-cram">Word list</button></div>' +
       '</div>';
     document.getElementById('q-again').onclick = () => { startQuiz(); render(); };
     document.getElementById('q-cram').onclick = () => { TAB = 'cram'; render(); };
@@ -425,11 +550,11 @@ function renderQuiz(el, inWalk = false) {
   const answered = QUIZ.picked !== null;
   el.innerHTML = '<div class="panel center">' +
     (inWalk ? walkRailHtml() : '') +
-    '<div class="top-bar"><span class="pill">Question ' + (QUIZ.idx + 1) + ' of ' + QUIZ.qs.length + '</span>' +
-    (QUIZ.streak >= 2 ? '<span class="pill streak">' + QUIZ.streak + ' in a row</span>' : '<span class="pill">Score ' + QUIZ.right + '/' + (QUIZ.idx + (answered ? 1 : 0)) + '</span>') + '</div>' +
+    '<div class="top-bar"><span>Question ' + (QUIZ.idx + 1) + ' of ' + QUIZ.qs.length + '</span>' +
+    '<span>' + (QUIZ.streak >= 3 ? QUIZ.streak + ' in a row · ' : '') + 'Score ' + QUIZ.right + '/' + (QUIZ.idx + (answered ? 1 : 0)) + '</span></div>' +
     '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
     '<div class="zh" lang="zh-Hans">' + esc(q.word.word) + '</div>' +
-    (answered ? '<div class="py">' + colorPinyin(q.word.pinyin) + '</div>' : '<div class="muted" style="margin-top:4px">Pick the meaning — just like playing live in chat</div>') +
+    (answered ? '<div class="py">' + colorPinyin(q.word.pinyin) + '</div>' : '<div class="muted" style="margin-top:4px">Pick the meaning (same a / b / c format used on stream)</div>') +
     '<div class="quiz-opts">' + q.opts.map((opt, i) => {
       let cls = 'q-opt';
       if (answered) cls += i === q.answer ? ' right' : i === QUIZ.picked ? ' wrong' : ' dim';
@@ -438,7 +563,7 @@ function renderQuiz(el, inWalk = false) {
     (answered && q.word.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(q.word.example.text) + '</div><div class="muted">' + colorPinyin(q.word.example.pinyin) + ' · ' + esc(q.word.example.english) + '</div></div>' : '') +
     '<div class="row">' +
       (answered && q.word.audio ? '<button class="btn" id="q-play">Replay audio</button>' : '') +
-      (answered ? '<button class="btn primary" id="q-next">' + (QUIZ.idx + 1 >= QUIZ.qs.length ? (inWalk ? 'Finish walkthrough ✓' : 'See result') : 'Next word') + '</button>' : '') +
+      (answered ? '<button class="btn primary" id="q-next">' + (QUIZ.idx + 1 >= QUIZ.qs.length ? (inWalk ? 'Finish walkthrough' : 'See result') : 'Next word →') + '</button>' : '') +
     '</div>' +
     '<p class="muted" style="margin-top:14px">Keys: <span class="kbd">a</span> <span class="kbd">b</span> <span class="kbd">c</span> to answer · <span class="kbd">Enter</span> or <span class="kbd">Space</span> for next</p>' +
     '</div>';
@@ -448,7 +573,7 @@ function renderQuiz(el, inWalk = false) {
   document.getElementById('q-next')?.addEventListener('click', nextQuiz);
 }
 
-// ---- Tab 2: Catch-up Flashcards -------------------------------------------
+// ---- Tab 2: Flashcards ----------------------------------------------------
 function dueWords() {
   const prog = loadProg();
   const now = Date.now();
@@ -471,15 +596,15 @@ function renderFlash(el) {
   const prog = loadProg();
   const doneInPool = pool.filter((w) => prog[w.word] && prog[w.word].due > Date.now()).length;
   const pct = pool.length ? Math.round((doneInPool / pool.length) * 100) : 0;
-  if (!pool.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this week selection.</p></div>'; return; }
+  if (!pool.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this selection.</p></div>'; return; }
   if (!list.length) {
     el.innerHTML = '<div class="panel center">' +
       '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
-      '<div class="pill streak">All caught up!</div>' +
-      '<div class="zh" style="margin-top:12px">✓</div>' +
-      '<p class="en">You reviewed all ' + pool.length + ' words in this selection.</p>' +
-      '<p class="muted">Your progress is saved right in this browser. Come back tomorrow or test yourself in Stream Quiz!</p>' +
-      '<div class="row"><button class="btn primary" id="f-quiz">Play Stream Quiz</button><button class="btn" id="f-all">Practice again anyway</button></div>' +
+      '<span class="meta-tag accent">Done for now</span>' +
+      '<div class="zh" style="margin-top:10px;color:var(--accent)">✓</div>' +
+      '<p class="en">All ' + pool.length + ' words in this selection are reviewed.</p>' +
+      '<p class="muted">Due dates are stored locally in this browser. Come back tomorrow, or run a quick quiz.</p>' +
+      '<div class="row"><button class="btn primary" id="f-quiz">Run quiz</button><button class="btn" id="f-all">Review all anyway</button></div>' +
       '</div>';
     document.getElementById('f-quiz').onclick = () => { TAB = 'quiz'; startQuiz(); render(); };
     document.getElementById('f-all').onclick = () => { FLASH_FORCE_ALL = true; FLASH_IDX = 0; render(); };
@@ -489,14 +614,14 @@ function renderFlash(el) {
   const ex = FLASH_SHOWN && w.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(w.example.text) + '</div><div class="muted">' + colorPinyin(w.example.pinyin) + ' · ' + esc(w.example.english) + '</div></div>' : '';
   const notes = FLASH_SHOWN && w.charNotes.length ? '<p class="muted" style="margin-top:10px">' + w.charNotes.map((n) => '<strong>' + esc(n.char) + '</strong> ' + esc(n.note)).join(' · ') + '</p>' : '';
   el.innerHTML = '<div class="panel center">' +
-    '<div class="top-bar"><span class="pill">Week ' + w.week + ' · ' + doneInPool + '/' + pool.length + ' caught up</span>' +
-    (FLASH_STREAK >= 3 ? '<span class="pill streak">' + FLASH_STREAK + ' in a row</span>' : '<span class="pill">' + list.length + ' left</span>') + '</div>' +
+    '<div class="top-bar"><span>Week ' + w.week + ' · ' + doneInPool + ' of ' + pool.length + ' done</span>' +
+    '<span>' + list.length + ' remaining</span></div>' +
     '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
     '<div class="card-tap" id="f-tap">' +
       '<div class="zh" lang="zh-Hans">' + esc(w.word) + '</div>' +
       (FLASH_SHOWN
         ? '<div class="py">' + colorPinyin(w.pinyin) + '</div><div class="en">' + esc(w.meaning) + '</div>' + notes + ex
-        : '<div class="muted" style="margin-top:10px">Say it aloud, then tap card or press <span class="kbd">Space</span></div>') +
+        : '<div class="muted" style="margin-top:10px">Say it aloud, then click the card or press <span class="kbd">Space</span></div>') +
     '</div>' +
     '<div class="row">' +
       (w.audio ? '<button class="btn" id="btn-play">Play audio (<span class="kbd">R</span>)</button>' : '') +
@@ -513,7 +638,7 @@ function renderFlash(el) {
   document.getElementById('btn-easy')?.addEventListener('click', () => gradeFlash(w.word, 6));
 }
 
-// ---- Tab 3: Tone Duel Warm-Up (Tap Pads + Keys) ---------------------------
+// ---- Tab 3: Tones ---------------------------------------------------------
 function tonePool() {
   const w = filteredWords().filter((x) => x.audio && x.tones && x.tones.length === 2);
   return w.length ? w : DATA.words.filter((x) => x.audio && x.tones && x.tones.length === 2);
@@ -531,7 +656,7 @@ function nextTone() {
 function pushToneDigit(d) {
   if (!TONE_ITEM || TONE_RESULT) return;
   const digit = d === '0' ? '5' : String(d);
-  if (TONE_DIGITS.length === 0 && digit === '5') return; // first syllable is never neutral
+  if (TONE_DIGITS.length === 0 && digit === '5') return;
   TONE_DIGITS.push(digit);
   if (TONE_DIGITS.length === 2) {
     const got = TONE_DIGITS.join('');
@@ -550,21 +675,21 @@ function pushToneDigit(d) {
 
 function renderTones(el, inWalk = false) {
   const pool = tonePool();
-  if (!pool.length) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">No 2-syllable recordings exported yet.</p></div>'; if (inWalk) bindWalkRail(el); return; }
+  if (!pool.length) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">No two-syllable recordings in this selection yet.</p></div>'; if (inWalk) bindWalkRail(el); return; }
   if (!TONE_ITEM) { nextTone(); return; }
   const pads = [
     ['1', 'ˉ high', 'tone-1'],
     ['2', 'ˊ rising', 'tone-2'],
     ['3', 'ˇ low', 'tone-3'],
     ['4', 'ˋ falling', 'tone-4'],
-    ['5', '· light', 'tone-5'],
+    ['5', '· neutral', 'tone-5'],
   ];
   const walkDoneTone = inWalk && WALK.toneDone >= WALK.toneTarget;
   const walkPct = inWalk ? Math.min(100, Math.round((WALK.toneDone / WALK.toneTarget) * 100)) : 0;
   el.innerHTML = '<div class="panel center">' +
     (inWalk ? walkRailHtml() : '') +
-    '<div class="top-bar"><span class="pill">' + (inWalk ? 'Tone warm-up ' + Math.min(WALK.toneDone + (TONE_RESULT ? 0 : 1), WALK.toneTarget) + ' of ' + WALK.toneTarget : 'Score ' + TONE_SCORE.right + '/' + TONE_SCORE.total) + '</span>' +
-    (TONE_SCORE.streak >= 3 ? '<span class="pill streak">' + TONE_SCORE.streak + ' in a row</span>' : '<span class="pill">Listen & tap both tones</span>') + '</div>' +
+    '<div class="top-bar"><span>' + (inWalk ? 'Tone check ' + Math.min(WALK.toneDone + (TONE_RESULT ? 0 : 1), WALK.toneTarget) + ' of ' + WALK.toneTarget : 'Score ' + TONE_SCORE.right + '/' + TONE_SCORE.total) + '</span>' +
+    '<span>Listen and pick both tones</span></div>' +
     (inWalk ? '<div class="prog-track"><div class="prog-fill" style="width:' + walkPct + '%"></div></div>' : '') +
     '<div class="row" style="margin-top:4px"><button class="btn primary" id="t-play">Play recording (<span class="kbd">Space</span>)</button></div>' +
     (!TONE_RESULT
@@ -573,14 +698,14 @@ function renderTones(el, inWalk = false) {
           '<button type="button" class="tpad" data-d="' + d + '"' + (TONE_DIGITS.length === 0 && d === '5' ? ' disabled style="opacity:.35"' : '') + '><b class="' + cls + '">' + d + '</b><small>' + lbl + '</small></button>'
         ).join('') + '</div>' +
         (TONE_DIGITS.length === 1 ? '<div class="row"><button class="btn sm ghost" id="t-back">Clear first tone</button></div>' : '') +
-        '<p class="muted" style="margin-top:14px">Tap two tones or type <span class="kbd">1</span>–<span class="kbd">5</span> on your keyboard</p>'
+        '<p class="muted" style="margin-top:14px">Click two tones or type <span class="kbd">1</span>–<span class="kbd">5</span></p>'
       : '<div class="zh" lang="zh-Hans" style="margin-top:14px">' + esc(TONE_ITEM.word) + '</div>' +
         '<div class="py">' + colorPinyin(TONE_ITEM.pinyin) + ' <span class="muted">(' + esc(TONE_ITEM.tones) + ')</span></div>' +
         '<div class="en">' + esc(TONE_ITEM.meaning) + '</div>' +
-        '<p style="color:' + (TONE_RESULT.ok ? 'var(--good)' : 'var(--bad)') + ';font-weight:700;margin-top:10px">' +
-          (TONE_RESULT.ok ? 'Right!' : 'You picked ' + esc(TONE_RESULT.got) + ' · heard ' + esc(TONE_ITEM.tones)) +
+        '<p style="color:' + (TONE_RESULT.ok ? 'var(--accent)' : 'var(--danger)') + ';font-weight:600;margin-top:10px">' +
+          (TONE_RESULT.ok ? 'Right.' : 'You entered ' + esc(TONE_RESULT.got) + ' · heard ' + esc(TONE_ITEM.tones)) +
         '</p>' +
-        '<div class="row"><button class="btn primary" id="t-next">' + (walkDoneTone ? 'Continue → Stream Quiz' : 'Next word (<span class="kbd">Enter</span>)') + '</button></div>') +
+        '<div class="row"><button class="btn primary" id="t-next">' + (walkDoneTone ? 'Continue to quiz →' : 'Next word (<span class="kbd">Enter</span>)') + '</button></div>') +
     '</div>';
   if (inWalk) bindWalkRail(el);
   document.getElementById('t-play')?.addEventListener('click', () => play(TONE_ITEM.audio));
@@ -589,24 +714,142 @@ function renderTones(el, inWalk = false) {
   el.querySelectorAll('.tpad').forEach((b) => b.onclick = () => pushToneDigit(b.dataset.d));
 }
 
-// ---- Tab 4: Stream Cram Sheet ---------------------------------------------
+// ---- Tab 4: Word list -----------------------------------------------------
 function renderCram(el) {
   const prog = loadProg();
   const base = filteredWords();
   const q = CRAM_QUERY.trim().toLowerCase();
   const words = q ? base.filter((w) => w.word.includes(q) || w.pinyin.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q)) : base;
   el.innerHTML = '<div class="panel">' +
-    '<div class="top-bar" style="margin-bottom:0"><strong>Stream Cram Sheet (' + words.length + ' words)</strong>' +
-    '<input type="search" id="cram-q" placeholder="Filter words or meaning…" value="' + esc(CRAM_QUERY) + '"></div>' +
+    '<div class="top-bar" style="margin-bottom:0"><strong style="color:var(--fg);font-size:15px">Word list (' + words.length + ')</strong>' +
+    '<input type="search" id="cram-q" placeholder="Filter characters, pinyin, or English…" value="' + esc(CRAM_QUERY) + '"></div>' +
     '<div class="list">' + words.map((w, i) => {
       const seen = prog[w.word]?.reps > 0;
-      return '<div class="wcard' + (seen ? ' seen' : '') + '"><div class="top"><span class="hz" lang="zh-Hans">' + esc(w.word) + (seen ? ' <small style="color:var(--good);font-size:14px">✓</small>' : '') + '</span>' +
+      return '<div class="wcard' + (seen ? ' seen' : '') + '"><div class="top"><span class="hz" lang="zh-Hans">' + esc(w.word) + (seen ? ' <small style="color:var(--accent);font-size:14px">✓</small>' : '') + '</span>' +
         (w.audio ? '<button class="btn sm" data-i="' + i + '">Play</button>' : '') +
         '</div><div class="p">' + colorPinyin(w.pinyin) + '</div><div class="m">' + esc(w.meaning) + '</div></div>';
     }).join('') + '</div></div>';
   const inp = document.getElementById('cram-q');
   inp.oninput = (e) => { CRAM_QUERY = e.target.value; renderCram(el); const n = document.getElementById('cram-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   el.querySelectorAll('button[data-i]').forEach((b) => b.onclick = () => play(words[Number(b.dataset.i)].audio));
+}
+
+// ---- Tab 5: Study guide ---------------------------------------------------
+const STARTER_STEPS = [
+  { id: 'walk1', label: 'Go through this week\'s Walkthrough', sub: 'Meet the words, check your ear on tones, and run one short quiz.' },
+  { id: 'pleco', label: 'Install Pleco on your phone', sub: 'Free dictionary for looking up words by pinyin, drawing, or camera.' },
+  { id: 'pinyin', label: 'Bookmark a Pinyin chart and turn on Pinyin typing', sub: 'Add Simplified Chinese (Pinyin) in your device keyboard settings so you can type in chat.' },
+  { id: 'listen', label: 'Watch 10 minutes of beginner listening', sub: 'Pick a super-beginner video below and follow the visuals without pausing for every word.' },
+  { id: 'tutor', label: 'Book a trial lesson with a tutor when ready to speak', sub: 'Even 30 minutes a week after your first ~50 words helps catch tone habits early.' },
+];
+
+function renderPaths(el) {
+  const wk = DATA.meta.currentWeek;
+  const allRes = Array.isArray(DATA.resources) ? DATA.resources : [];
+  const starter = loadStarter();
+  const starterDone = STARTER_STEPS.filter((s) => starter[s.id]).length;
+  const tutorLinks = allRes.filter((r) => r.id === 'tutor-italki' || r.id === 'tutor-preply');
+
+  const cats = [
+    ['all', 'All (' + allRes.length + ')'],
+    ['now', 'Week ' + wk],
+    ['starter', 'Tools'],
+    ['listening', 'Listening'],
+    ['reading', 'Reading & grammar'],
+    ['tutors', 'Tutors'],
+    ['courses', 'Courses & HSK'],
+  ];
+  const shown = allRes.filter((r) => {
+    if (RES_CAT === 'all') return true;
+    if (RES_CAT === 'now') return r.forCurrentWeek;
+    return r.category === RES_CAT;
+  });
+
+  el.innerHTML = '<div class="panel">' +
+    '<div class="top-bar" style="margin-bottom:6px"><span>Lessons release here week by week as they are studied on stream.</span><span>' + starterDone + ' of ' + STARTER_STEPS.length + ' checked</span></div>' +
+    '<h2 style="margin:0 0 8px;font-size:20px;font-weight:600">How to study alongside the stream</h2>' +
+    '<p class="prose">This site tracks the words covered live from zero. You can keep it light and play along in chat, or use the free tools and tutor links below to build your own routine.</p>' +
+
+    '<div class="path-grid">' +
+      '<div class="path-card">' +
+        '<span class="pace">About 10 min / week · Free</span>' +
+        '<h3>Play along on stream</h3>' +
+        '<ul>' +
+          '<li>Run the <strong>Walkthrough</strong> when a new week is posted.</li>' +
+          '<li>Keep the <strong>Word list</strong> open during stream and answer <code>a</code> / <code>b</code> / <code>c</code> or check <code>!tones</code> in chat.</li>' +
+          '<li>Skip everything else if you just want to follow the show.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="path-card">' +
+        '<span class="pace">20–30 min / day · Free</span>' +
+        '<h3>Self-study every day</h3>' +
+        '<ul>' +
+          '<li>Spend 5–10 minutes on <strong>Flashcards</strong> and <strong>Tones</strong> here.</li>' +
+          '<li>Install <strong>Pleco</strong> and <strong>Zhongwen</strong>, and bookmark the <strong>Chinese Grammar Wiki</strong>.</li>' +
+          '<li>Watch 10–15 minutes of beginner <strong>Listening</strong> videos at your level.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="path-card">' +
+        '<span class="pace">Going further · Optional paid</span>' +
+        '<h3>Full course and a tutor</h3>' +
+        '<ul>' +
+          '<li>Pair a course spine (<strong>MIT OCW</strong> or <strong>New HSK Course</strong>) with graded reading.</li>' +
+          '<li>Book a weekly 1-on-1 tutor once you know ~50–100 words for real speaking practice and tone feedback.</li>' +
+          '<li>Go ahead of the stream pace whenever you like; the weekly games stay good review.</li>' +
+        '</ul>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="tutor-box">' +
+      '<h3>Working with a tutor</h3>' +
+      '<p class="prose">Apps and streams build vocabulary and listening, but a native teacher hears tone slips you cannot catch yourself. You do not need to wait until you feel ready; starting around week 2–4 is normal.</p>' +
+      '<div class="tutor-steps">' +
+        '<div class="tutor-step"><b>1. Book two or three short trials</b>Try 30-minute lessons with different teachers. Look for someone patient who corrects tones clearly and gives you time to speak.</div>' +
+        '<div class="tutor-step"><b>2. Bring this week\'s word list</b>Ask to read 10 words aloud for tone feedback, then build simple sentences with them together.</div>' +
+        '<div class="tutor-step"><b>3. Keep the schedule light</b>One 30- to 50-minute lesson a week beside short daily listening and flashcards is enough to make steady progress.</div>' +
+      '</div>' +
+      (tutorLinks.length
+        ? '<div class="row" style="justify-content:flex-start;margin-top:12px">' +
+            tutorLinks.map((t) => '<a class="btn good" href="' + esc(t.url) + '" target="_blank" rel="noopener">Browse ' + esc(t.title.split(' ')[0]) + ' →</a>').join('') +
+          '</div>'
+        : '') +
+    '</div>' +
+
+    '<h3 class="sec-head">Getting started <span class="muted" style="font-weight:400">(saved in this browser)</span></h3>' +
+    '<div class="check-list">' + STARTER_STEPS.map((s) => {
+      const done = Boolean(starter[s.id]);
+      return '<button type="button" class="check-item' + (done ? ' done' : '') + '" data-sid="' + esc(s.id) + '">' +
+        '<span class="check-box">' + (done ? '✓' : '') + '</span>' +
+        '<span><strong>' + esc(s.label) + '</strong><br><span class="muted">' + esc(s.sub) + '</span></span>' +
+      '</button>';
+    }).join('') + '</div>' +
+
+    '<h3 class="sec-head">Tools and references <span class="muted" style="font-weight:400">(free options first)</span></h3>' +
+    '<div class="res-filters">' + cats.map(([id, lbl]) =>
+      '<button type="button" class="wstep' + (RES_CAT === id ? ' active' : '') + '" data-rc="' + id + '">' + esc(lbl) + '</button>'
+    ).join('') + '</div>' +
+    (shown.length
+      ? '<div class="res-grid">' + shown.map((r) =>
+          '<article class="res-card">' +
+            '<div>' +
+              '<div class="res-meta">' +
+                '<span class="meta-tag' + (r.cost === 'Free' ? ' accent' : '') + '">' + esc(r.cost) + '</span>' +
+                (r.forCurrentWeek ? '<span class="meta-tag">Week ' + wk + '</span>' : '') +
+              '</div>' +
+              '<h4 style="margin-top:8px"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a></h4>' +
+              '<p class="muted" style="margin:5px 0 0;line-height:1.45">' + esc(r.blurb) + '</p>' +
+            '</div>' +
+            '<div class="res-links">' +
+              '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">Open →</a>' +
+              (r.alsoAt ? r.alsoAt.map((a) => '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" style="color:var(--muted)">' + esc(a.label) + '</a>').join('') : '') +
+            '</div>' +
+          '</article>'
+        ).join('') + '</div>'
+      : '<p class="muted">No entries in this filter.</p>') +
+  '</div>';
+
+  el.querySelectorAll('.check-item').forEach((b) => b.onclick = () => { toggleStarter(b.dataset.sid); renderPaths(el); });
+  el.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { RES_CAT = b.dataset.rc; renderPaths(el); });
 }
 
 function populateWeekSelect() {
@@ -625,16 +868,17 @@ function populateWeekSelect() {
 }
 
 function render() {
-  for (const id of ['walk', 'quiz', 'flash', 'tones', 'cram']) document.getElementById('tab-' + id).classList.toggle('active', TAB === id);
+  for (const id of ['walk', 'quiz', 'flash', 'tones', 'cram', 'paths']) document.getElementById('tab-' + id).classList.toggle('active', TAB === id);
   const app = document.getElementById('app');
   if (TAB === 'walk') renderWalk(app);
   else if (TAB === 'quiz') renderQuiz(app);
   else if (TAB === 'flash') renderFlash(app);
   else if (TAB === 'tones') renderTones(app);
-  else renderCram(app);
+  else if (TAB === 'cram') renderCram(app);
+  else renderPaths(app);
 }
 
-for (const id of ['walk', 'quiz', 'flash', 'tones', 'cram']) {
+for (const id of ['walk', 'quiz', 'flash', 'tones', 'cram', 'paths']) {
   document.getElementById('tab-' + id).onclick = () => { TAB = id; render(); };
 }
 document.getElementById('btn-guide').onclick = () => {
@@ -643,7 +887,7 @@ document.getElementById('btn-guide').onclick = () => {
 };
 document.getElementById('btn-sfx').onclick = (e) => {
   SFX_ON = !SFX_ON;
-  e.target.textContent = SFX_ON ? 'Sound: On' : 'Sound: Off';
+  e.target.textContent = SFX_ON ? 'Sound: on' : 'Sound: off';
 };
 
 document.addEventListener('keydown', (e) => {
@@ -695,12 +939,12 @@ document.addEventListener('keydown', (e) => {
 
 fetch('./data.json').then((r) => r.json()).then((d) => {
   DATA = d;
-  document.getElementById('meta').textContent = 'Synced through Week ' + d.meta.currentWeek + ' · ' + d.meta.wordCount + ' words · Progress saved in your browser';
+  document.getElementById('meta').textContent = 'Through Week ' + d.meta.currentWeek + ' · ' + d.meta.wordCount + ' words · saved in this browser';
   document.getElementById('credits').textContent = d.credits.join(' · ');
   populateWeekSelect();
   render();
 }).catch(() => {
-  document.getElementById('app').innerHTML = '<div class="panel"><p>Serve this folder over HTTP (e.g. GitHub Pages or a local web server) so data.json can load.</p></div>';
+  document.getElementById('app').innerHTML = '<div class="panel"><p>Serve this folder over HTTP (for example GitHub Pages or a local web server) so data.json can load.</p></div>';
 });
 </script>
 </body>

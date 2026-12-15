@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-15T06:39:40.549Z",
+    "generatedAt": "2026-12-15T15:27:12.070Z",
     "currentWeek": 1,
     "wordCount": 18,
     "audioCount": 16
@@ -372,6 +372,317 @@
         }
       ],
       "example": null
+    }
+  ],
+  "resources": [
+    {
+      "id": "tool-pleco",
+      "title": "Pleco (phone dictionary)",
+      "url": "https://www.pleco.com/",
+      "category": "starter",
+      "cost": "Free + optional paid",
+      "blurb": "Phone dictionary for iOS and Android. Look up words by pinyin, handwriting, or camera. The free base app is enough.",
+      "forCurrentWeek": false,
+      "alsoAt": [
+        {
+          "label": "App Store",
+          "url": "https://itunes.apple.com/us/app/pleco-chinese-dictionary/id341922306"
+        },
+        {
+          "label": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.pleco.chinesesystem"
+        }
+      ]
+    },
+    {
+      "id": "tool-zhongwen",
+      "title": "Zhongwen (browser pop-up dictionary)",
+      "url": "https://chromewebstore.google.com/detail/zhongwen-chinese-english/kkmlkkjojmombglmlpbpapmhcaljjkde",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Browser extension for Chrome and Firefox. Hover over any Chinese characters on a web page to see pinyin and English.",
+      "forCurrentWeek": false,
+      "alsoAt": [
+        {
+          "label": "Firefox version",
+          "url": "https://addons.mozilla.org/en-US/firefox/addon/zhongwen/"
+        },
+        {
+          "label": "Source code and licence",
+          "url": "https://github.com/cschiller/zhongwen"
+        }
+      ]
+    },
+    {
+      "id": "tool-mdbg",
+      "title": "MDBG Chinese Dictionary",
+      "url": "https://www.mdbg.net/chinese/dictionary",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Web dictionary built on CC-CEDICT. Handy in a second tab while watching stream.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "pinyin-cli-chart",
+      "title": "CLI Pinyin Chart",
+      "url": "https://studycli.org/pinyin.chart/",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Interactive chart of all 405 Mandarin syllables in four tones, with audio and a short pronunciation guide.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "tones-cli-pairs",
+      "title": "CLI Tone Pair Trainer",
+      "url": "https://studycli.org/chinese-tools/tone-pairs/",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Tone-pair listening drill with male and female speakers. Good extra practice beyond the single voice here.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "tones-tone-perfect",
+      "title": "Tone Perfect (six voices)",
+      "url": "https://tone.lib.msu.edu/",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Michigan State University archive: hear any syllable spoken by six native speakers.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "tool-windows-pinyin",
+      "title": "Pinyin keyboard setup",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/input-devices/microsoft-simplified-chinese-ime",
+      "category": "starter",
+      "cost": "Free",
+      "blurb": "Enable the built-in Simplified Chinese (Pinyin) keyboard on Windows, macOS, iOS, or Android so you can type characters in chat.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "yt-slowclear-immersive",
+      "title": "Slow & Clear Chinese: Immersive Chinese Series (6 lessons)",
+      "url": "https://www.youtube.com/playlist?list=PLGAohsc-9JhUEBWj6ykwiyyI4biQQSy6D",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist matched to Week 1. Follow the visuals and story without translating every word.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "yt-tingting-absolute-beginner",
+      "title": "Tingting Comprehensible Chinese: Absolute Beginner - High Frequency Chinese",
+      "url": "https://www.youtube.com/playlist?list=PL4lMAYU-3HlMsXDLt1sTmjkNgc2KkFwvu",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist matched to Week 1. Follow the visuals and story without translating every word.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "yt-stickynote-true-beginner",
+      "title": "Jun - Stickynote Chinese: True Beginner",
+      "url": "https://www.youtube.com/playlist?list=PLE_szUry_z751pveFRBEdkuvbgeZZoFnQ",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist matched to Week 1. Follow the visuals and story without translating every word.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "yt-blabla-super-beginner",
+      "title": "Blabla Chinese: SUPER BEGINNER | Comprehensible Input",
+      "url": "https://www.youtube.com/playlist?list=PL-8uKDbZv3P2-mEiDnGNuHBhF3H1TOvPP",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist for Weeks 1–13 (sounds).",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "yt-acquire-pre-beginners",
+      "title": "Acquire Mandarin: Comprehensible Chinese - Pre-beginners",
+      "url": "https://www.youtube.com/playlist?list=PLsuKLLw2SWuqonmYCD3cmXHNU5Ftbq9zs",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist for Weeks 1–13 (sounds).",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "yt-xiaogua-super-beginner",
+      "title": "Xiaogua Chinese: Super Beginner",
+      "url": "https://www.youtube.com/playlist?list=PLGyomDox1AnjdJt5CfSZqkPjZcE6VSCN1",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Comprehensible-input playlist for Weeks 1–13 (sounds).",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "podcast-chinesepod-beginner",
+      "title": "ChinesePod Beginner (podcast)",
+      "url": "https://creators.spotify.com/pod/profile/chinesepod/",
+      "category": "listening",
+      "cost": "Free + optional paid",
+      "blurb": "Short beginner dialogues with native speakers and English explanations. Useful for walks once you know a few dozen words.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "ci-wiki-chinese",
+      "title": "Comprehensible Input Wiki (Mandarin)",
+      "url": "https://comprehensibleinputwiki.org/wiki/Mandarin_Chinese",
+      "category": "listening",
+      "cost": "Free",
+      "blurb": "Public index of Mandarin comprehensible-input channels, podcasts, and readers, ordered from absolute beginner.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "grammar-wiki-a1",
+      "title": "Chinese Grammar Wiki: A1",
+      "url": "https://resources.allsetlearning.com/chinese/grammar/A1_grammar_points",
+      "category": "reading",
+      "cost": "Free",
+      "blurb": "Plain explanations and examples for beginner Mandarin grammar patterns. Keep it bookmarked as a reference.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "grammar-wiki-a2",
+      "title": "Chinese Grammar Wiki: A2",
+      "url": "https://resources.allsetlearning.com/chinese/grammar/A2_grammar_points",
+      "category": "reading",
+      "cost": "Free",
+      "blurb": "Elementary grammar reference (comparisons, past experience, complements) for longer sentences.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "grammar-wiki-b1",
+      "title": "Chinese Grammar Wiki: B1",
+      "url": "https://resources.allsetlearning.com/chinese/grammar/B1_grammar_points",
+      "category": "reading",
+      "cost": "Free",
+      "blurb": "Lower-intermediate grammar patterns for learners working toward HSK 3.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "yt-tingting-read-along",
+      "title": "Super Beginner Read-Along (YouTube)",
+      "url": "https://www.youtube.com/playlist?list=PL4lMAYU-3HlP7xzc_tgKGDKUDF97gOabr",
+      "category": "reading",
+      "cost": "Free",
+      "blurb": "Short super-beginner stories read aloud with characters on screen.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "reader-mandarin-bean",
+      "title": "Mandarin Bean (graded reading)",
+      "url": "https://mandarinbean.com/",
+      "category": "reading",
+      "cost": "Free + optional paid",
+      "blurb": "Free HSK-graded reading lessons with audio and click-to-gloss words.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "reader-du-chinese",
+      "title": "Du Chinese",
+      "url": "https://duchinese.net/",
+      "category": "reading",
+      "cost": "Free + optional paid",
+      "blurb": "Graded stories from Newbie level upward with audio and pop-up glosses. First stories are free; full library is paid.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "reader-companion-breakthrough",
+      "title": "Mandarin Companion: Breakthrough",
+      "url": "https://mandarincompanion.com/products-cat/breakthrough/",
+      "category": "reading",
+      "cost": "Paid",
+      "blurb": "Short graded novellas written with about 150 characters. Good first books once you know the basics.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "tutor-italki",
+      "title": "italki (Mandarin tutors)",
+      "url": "https://www.italki.com/en/teachers/chinese",
+      "category": "tutors",
+      "cost": "Paid",
+      "blurb": "Marketplace for 1-on-1 Mandarin tutors and community teachers. Start with two or three short trial lessons to find a good fit.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "tutor-preply",
+      "title": "Preply (Mandarin tutors)",
+      "url": "https://preply.com/en/online/chinese-tutors",
+      "category": "tutors",
+      "cost": "Paid",
+      "blurb": "1-on-1 Mandarin tutor marketplace with scheduling and hourly price filters.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "tones-sinosplice-pairs",
+      "title": "Sinosplice Tone Pair Drills",
+      "url": "https://www.sinosplice.com/learn-chinese/tone-pair-drills",
+      "category": "tutors",
+      "cost": "Free",
+      "blurb": "Tone-pair word lists with audio. Useful to read aloud with a tutor for live tone correction.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "cli-free-course",
+      "title": "CLI Free Chinese Course",
+      "url": "https://studycli.org/free-chinese-course/",
+      "category": "courses",
+      "cost": "Free",
+      "blurb": "Two-hour beginner primer covering pinyin, tones, first words, and simple sentences. No account needed.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "mit-learning-chinese",
+      "title": "MIT OpenCourseWare: Learning Chinese",
+      "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/",
+      "category": "courses",
+      "cost": "Free",
+      "blurb": "Open-licensed university foundation textbook with audio from MIT OpenCourseWare.",
+      "forCurrentWeek": true
+    },
+    {
+      "id": "hellochinese",
+      "title": "HelloChinese",
+      "url": "https://www.hellochinese.cc/",
+      "category": "courses",
+      "cost": "Free + optional paid",
+      "blurb": "Phone app course for spare minutes away from a desk. Core lessons are free; extra practice is paid.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "nhc1-textbook",
+      "title": "New HSK Course 1 Textbook",
+      "url": "https://www.purpleculture.net/new-hsk-course-1-offical-textbook-for-hsk-30-including-access-to-digital-resources-p-38990/",
+      "category": "courses",
+      "cost": "Paid",
+      "blurb": "Official New HSK 3.0 Course 1 textbook. Optional printed spine if you want structured chapters beside a tutor.",
+      "forCurrentWeek": true,
+      "alsoAt": [
+        {
+          "label": "Cypress Books (UK), £26.95",
+          "url": "https://www.cypressbooks.com/new-hsk-course-1-official-textbook-for-hsk-3-0-9787521367744.html"
+        },
+        {
+          "label": "The whole series at Purple Culture",
+          "url": "https://www.purpleculture.net/new-hsk-course-offical-textbook-for-hsk-30-bs-2192"
+        }
+      ]
+    },
+    {
+      "id": "hsk-sample-papers",
+      "title": "Official HSK 3.0 Sample Papers",
+      "url": "https://hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip",
+      "category": "courses",
+      "cost": "Free",
+      "blurb": "Official New HSK 3.0 sample papers, audio, and answer keys (ZIP download) if you want to check your level.",
+      "forCurrentWeek": false
+    },
+    {
+      "id": "hsk-test-centre",
+      "title": "Official HSK Portal (chinesetest.cn)",
+      "url": "https://www.chinesetest.cn/",
+      "category": "courses",
+      "cost": "Free",
+      "blurb": "Official HSK site for exam formats, dates, and local test centres.",
+      "forCurrentWeek": true
     }
   ],
   "credits": [
