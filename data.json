@@ -1,0 +1,383 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-15T06:39:40.549Z",
+    "currentWeek": 1,
+    "wordCount": 18,
+    "audioCount": 16
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "title": "Hello, thank you, goodbye",
+      "count": 18
+    }
+  ],
+  "words": [
+    {
+      "word": "你好",
+      "pinyin": "nǐhǎo",
+      "meaning": "hello; hi",
+      "week": 1,
+      "tones": null,
+      "audio": null,
+      "audioCredit": "",
+      "charNotes": [
+        {
+          "char": "你",
+          "note": "Phonosemantic compound. 亻 represents the meaning and 尔 represents the sound. "
+        },
+        {
+          "char": "好",
+          "note": "It is good (好) for a woman (女) and her child (子) to be together."
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "你",
+      "pinyin": "nǐ",
+      "meaning": "you (informal, as opposed to courteous 您 nín)",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a730.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "你",
+          "note": "Phonosemantic compound. 亻 represents the meaning and 尔 represents the sound. "
+        }
+      ],
+      "example": {
+        "text": "你不是我。",
+        "pinyin": "nǐ bùshì wǒ。",
+        "english": "You're not me.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "我",
+      "pinyin": "wǒ",
+      "meaning": "I; me; my",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a3652.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "我",
+          "note": "Pictograph of a weapon with a forked blade and long handle. The meaning \"I; me\" is a phonetic loan."
+        }
+      ],
+      "example": {
+        "text": "你不是我。",
+        "pinyin": "nǐ bùshì wǒ。",
+        "english": "You're not me.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "您",
+      "pinyin": "nín",
+      "meaning": "you (courteous, as opposed to informal 你 nǐ)",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a3530.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "您",
+          "note": "Phonosemantic compound. 心 represents the meaning and 你 represents the sound. "
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "好",
+      "pinyin": "hǎo",
+      "meaning": "good; appropriate; proper; all right!",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a2546.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "好",
+          "note": "It is good (好) for a woman (女) and her child (子) to be together."
+        }
+      ],
+      "example": {
+        "text": "很好，谢谢。",
+        "pinyin": "hěn hǎo， xièxie。",
+        "english": "Very good, thank you.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "再见",
+      "pinyin": "zàijiàn",
+      "meaning": "goodbye",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a1081.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "再",
+          "note": "Depicts catching two (二) fish at once, conveying the meaning \"again\". The fish component is similar to the bottom half of 冓."
+        },
+        {
+          "char": "见",
+          "note": "Simplified form of 見.  Pictograph of a person (卩) using their eye (目) to see (見)."
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "谢谢",
+      "pinyin": "xièxie",
+      "meaning": "to thank; thanks; thank you",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a7378.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "谢",
+          "note": "Simplified form of 謝.  Phonosemantic compound. 言 represents the meaning and 射 represents the sound. "
+        }
+      ],
+      "example": {
+        "text": "很好，谢谢。",
+        "pinyin": "hěn hǎo， xièxie。",
+        "english": "Very good, thank you.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "不客气",
+      "pinyin": "bùkèqi",
+      "meaning": "you're welcome; don't mention it",
+      "week": 1,
+      "tones": null,
+      "audio": null,
+      "audioCredit": "",
+      "charNotes": [
+        {
+          "char": "不",
+          "note": "Pictograph of sepals of a flower. The modern meaning \"no\" is a phonetic loan."
+        },
+        {
+          "char": "客",
+          "note": "Phonosemantic compound. 宀 represents the meaning and 各 represents the sound. "
+        },
+        {
+          "char": "气",
+          "note": "Depicts a gust of air."
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "对不起",
+      "pinyin": "duìbuqǐ",
+      "meaning": "I'm sorry; excuse me; I beg your pardon; to let (someone) down; to disappoint",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a2832.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "对",
+          "note": "Simplified form of 對. Depicts a hand (寸) holding a farming tool (丵) to develop land (土). Based on the original meaning \"develop land\"."
+        },
+        {
+          "char": "不",
+          "note": "Pictograph of sepals of a flower. The modern meaning \"no\" is a phonetic loan."
+        },
+        {
+          "char": "起",
+          "note": "Phonosemantic compound. 走 represents the meaning and 己 represents the sound. "
+        }
+      ],
+      "example": {
+        "text": "你对不起我。",
+        "pinyin": "nǐ duìbuqǐ wǒ。",
+        "english": "You do me wrong.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "没关系",
+      "pinyin": "méiguānxi",
+      "meaning": "it doesn't matter",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a5087.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "没",
+          "note": "Simplified form of 沒.  Depicts a hand reaching in the water to grab something. The meaning later expanded to \"drown\", \"disappear\", and \"not have\"."
+        },
+        {
+          "char": "关",
+          "note": "Phonosemantic compound. 門 represents the meaning and 𢇇 represents the sound.  The simplified character 关 was adapted from the cursive form of the traditional character 關. The traditional component 門 was removed for simplification."
+        },
+        {
+          "char": "系",
+          "note": "Pictograph of a hand (又) holding a group of threads (糸) that are connected together (系)."
+        }
+      ],
+      "example": {
+        "text": "不，没关系。",
+        "pinyin": "bù， méiguānxi。",
+        "english": "No, there's no problem.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "请",
+      "pinyin": "qǐng",
+      "meaning": "to ask; to invite; please (do something)",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a7332.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "请",
+          "note": "Simplified form of 請.  Phonosemantic compound. 言 represents the meaning and 青 represents the sound. "
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "是",
+      "pinyin": "shì",
+      "meaning": "to be; correct; right; true",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a4487.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "是",
+          "note": "Possibly depicts a child (子) having difficulties walking (止) using their legs. 止 also represents the sound. Based on the original meaning \"difficulty in advancing\", now written as 偍. The current meaning \"is\" is a phonetic loan."
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "不",
+      "pinyin": "bù",
+      "meaning": "no; not so; not; un-",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a117.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "不",
+          "note": "Pictograph of sepals of a flower. The modern meaning \"no\" is a phonetic loan."
+        }
+      ],
+      "example": {
+        "text": "不，没关系。",
+        "pinyin": "bù， méiguānxi。",
+        "english": "No, there's no problem.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "很",
+      "pinyin": "hěn",
+      "meaning": "very; quite",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a3355.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "很",
+          "note": "Phonosemantic compound. 彳 represents the meaning and 艮 represents the sound. Based on the original meaning \"go against\". The meaning later shifted to \"fight\", \"ruthless\", \"extraordinary\", and \"very\". Etymologically related to 狠."
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "吗",
+      "pinyin": "ma",
+      "meaning": "question particle for \"yes-no\" questions",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a1906.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "吗",
+          "note": "Phonosemantic compound. 口 represents the meaning and 马 represents the sound. "
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "也",
+      "pinyin": "yě",
+      "meaning": "also; too; as well",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a364.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "也",
+          "note": "Depicts a child opening its mouth to cry. Original form of 嗁. The modern meaning is a phonetic loan."
+        }
+      ],
+      "example": {
+        "text": "我也不是。",
+        "pinyin": "wǒ yě bùshì。",
+        "english": "Me neither.",
+        "credit": "Example: Tatoeba (CC BY 2.0 FR)"
+      }
+    },
+    {
+      "word": "他",
+      "pinyin": "tā",
+      "meaning": "he; him; his; other; another; some other",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a547.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "他",
+          "note": "Phonosemantic compound. 亻 represents the meaning and 也 represents the sound. "
+        }
+      ],
+      "example": null
+    },
+    {
+      "word": "她",
+      "pinyin": "tā",
+      "meaning": "she",
+      "week": 1,
+      "tones": null,
+      "audio": "audio/a2544.mp3",
+      "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+      "charNotes": [
+        {
+          "char": "她",
+          "note": "Phonosemantic compound. 女 represents the meaning and 也 represents the sound. Similar to 他 (he)."
+        }
+      ],
+      "example": null
+    }
+  ],
+  "credits": [
+    "Meanings & pinyin: CC-CEDICT (CC BY-SA 4.0)",
+    "Character notes: Dong Chinese (CC BY-SA 4.0) / Make Me a Hanzi (LGPL)",
+    "Example sentences: Tatoeba (CC BY 2.0 FR)",
+    "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US"
+  ]
+}
