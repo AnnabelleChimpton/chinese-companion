@@ -105,6 +105,23 @@ try {
   .wstep.active { border-color:var(--line); background:var(--sunken); color:var(--fg); font-weight:600; }
   .wstep.done { color:var(--accent); }
 
+  .day-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .day-pills { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  .dpill { display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--fg-soft); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+  .dpill:hover { border-color:var(--line-strong); background:var(--hover); color:var(--fg); }
+  .dpill.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .dpill.done { color:var(--accent); }
+  .day-head { text-align:left; margin-bottom:14px; padding:12px 14px; border-radius:8px; background:var(--sunken); border:1px solid var(--line); }
+  .day-head-title { font-size:15px; font-weight:600; color:var(--fg); margin:0 0 3px; }
+  .day-head-sub { font-size:13px; color:var(--fg-soft); margin:0; }
+  .sound-note { text-align:left; margin:0 0 16px; padding:12px 14px; border-radius:0 8px 8px 0; background:var(--sunken); border:1px solid var(--line); border-left:3px solid var(--accent); }
+  .sound-note b { display:block; font-size:13px; color:var(--fg); margin-bottom:4px; }
+  .sound-note p { margin:4px 0 0; font-size:13px; color:var(--fg-soft); }
+  .char-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; margin-top:10px; text-align:left; }
+  .char-card { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:flex; gap:10px; align-items:flex-start; }
+  .char-card .ch { font-family:var(--font-zh); font-size:26px; line-height:1.1; flex:none; }
+  .char-card .cn { font-size:13px; color:var(--fg-soft); }
+
   .card-tap { padding:16px 12px; border-radius:10px; border:1px dashed transparent; cursor:pointer; }
   .card-tap:hover { background:var(--sunken); border-color:var(--line); }
   .zh { font-size:64px; line-height:1.15; font-family:var(--font-zh); }
@@ -239,17 +256,19 @@ try {
 <script>
 const KEY = 'chimpton_companion_v1';
 const WALK_KEY = 'chimpton_companion_walk_v1';
+const DAY_KEY = 'chimpton_companion_days_v1';
 const STARTER_KEY = 'chimpton_companion_starter_v1';
 const THEME_KEY = 'chimpton_companion_theme';
 let DATA = null;
 let TAB = 'walk';
 let WEEK_FILTER = 'current';
+let DAY_FILTER = 1; // 1..7 or 'all' (full week)
 let CRAM_QUERY = '';
 let RES_CAT = 'all';
 let SFX_ON = true;
 let AUDIO_CTX = null;
 
-// Walkthrough state (0: Meet words, 1: Grammar & reading, 2: Tone check, 3: Quiz, 4: Done)
+// Walkthrough state (step indexes into walkSteps())
 let WALK = { step: 0, meetIdx: 0, readShowPy: false, readShowEn: false, toneDone: 0, toneRight: 0, toneTarget: 5, quizRight: 0, quizTotal: 0 };
 
 // Flashcard state
@@ -272,6 +291,8 @@ const loadProg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{
 const saveProg = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} };
 const loadWalkDone = () => { try { return JSON.parse(localStorage.getItem(WALK_KEY) || '{}'); } catch { return {}; } };
 const markWalkDone = (wk) => { const d = loadWalkDone(); d[String(wk)] = Date.now(); try { localStorage.setItem(WALK_KEY, JSON.stringify(d)); } catch {} };
+const loadDaysDone = () => { try { return JSON.parse(localStorage.getItem(DAY_KEY) || '{}'); } catch { return {}; } };
+const markDayDone = (wk, day) => { const d = loadDaysDone(); d[wk + '-' + day] = Date.now(); try { localStorage.setItem(DAY_KEY, JSON.stringify(d)); } catch {} };
 const loadStarter = () => { try { return JSON.parse(localStorage.getItem(STARTER_KEY) || '{}'); } catch { return {}; } };
 const toggleStarter = (id) => { const d = loadStarter(); d[id] = !d[id]; try { localStorage.setItem(STARTER_KEY, JSON.stringify(d)); } catch {} };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
@@ -394,80 +415,267 @@ function filteredGrammar() {
   return DATA.grammar.filter((g) => g.week === w);
 }
 
-function weekSentences() {
+function activeWeekObj() {
+  if (!DATA || WEEK_FILTER === 'all') return null;
+  const num = activeWeekNum();
+  return (DATA.weeks || []).find((w) => w.week === num) || null;
+}
+
+function activeDayObj() {
+  if (DAY_FILTER === 'all') return null;
+  const wk = activeWeekObj();
+  if (!wk || !Array.isArray(wk.days) || !wk.days.length) return null;
+  return wk.days.find((d) => d.day === DAY_FILTER) || null;
+}
+
+function pickInitialDay() {
+  const wk = activeWeekObj();
+  if (!wk || !Array.isArray(wk.days) || !wk.days.length) { DAY_FILTER = 'all'; return; }
+  const done = loadDaysDone();
+  const next = wk.days.find((d) => !done[wk.week + '-' + d.day]);
+  DAY_FILTER = next ? next.day : 1;
+}
+
+function dayMeetWords() {
+  const day = activeDayObj();
+  const wkWords = filteredWords();
+  if (!day) return wkWords;
+  if (!day.words || !day.words.length) return [];
+  const byText = new Map(wkWords.map((w) => [w.word, w]));
+  return day.words.map((t) => byText.get(t)).filter(Boolean);
+}
+
+function dayPracticeWords() {
+  const day = activeDayObj();
+  const wk = activeWeekObj();
+  const wkWords = filteredWords();
+  if (!day || !wk || !Array.isArray(wk.days) || day.day >= 5) return wkWords;
+  const wanted = new Set();
+  for (const d of wk.days) {
+    if (d.day <= day.day) for (const t of (d.words || [])) wanted.add(t);
+  }
+  const sub = wkWords.filter((w) => wanted.has(w.word));
+  return sub.length ? sub : wkWords;
+}
+
+function walkSentences() {
+  const seen = new Set();
+  const out = [];
+  const primary = dayPracticeWords();
+  for (const list of [primary, filteredWords()]) {
+    for (const w of list) {
+      if (w.example && !seen.has(w.example.text)) {
+        seen.add(w.example.text);
+        out.push(w.example);
+        if (out.length >= 6) return out;
+      }
+    }
+    if (out.length >= 3) return out;
+  }
+  return out;
+}
+
+function walkTonePool() {
+  const sub = dayPracticeWords().filter((x) => x.audio && x.tones && x.tones.length === 2);
+  if (sub.length >= 2) return sub;
+  return tonePool();
+}
+
+function weekCharNotes() {
   const seen = new Set();
   const out = [];
   for (const w of filteredWords()) {
-    if (w.example && !seen.has(w.example.text)) {
-      seen.add(w.example.text);
-      out.push(w.example);
-      if (out.length >= 6) break;
+    for (const n of (w.charNotes || [])) {
+      if (!seen.has(n.char)) { seen.add(n.char); out.push(n); }
     }
   }
   return out;
 }
 
+function walkSteps() {
+  const day = activeDayObj();
+  const hasGram = filteredGrammar().length > 0;
+  const hasSent = walkSentences().length > 0;
+  const hasTone = walkTonePool().length > 0;
+  if (!day) {
+    const out = [{ kind: 'words', label: 'Meet words' }];
+    if (hasGram || hasSent) out.push({ kind: 'grammar_reading', label: 'Grammar & reading' });
+    if (hasTone) out.push({ kind: 'tones', label: 'Tone check' });
+    if (filteredWords().length >= 3 || DATA.words.length >= 3) out.push({ kind: 'quiz', label: 'Quiz' });
+    out.push({ kind: 'done', label: 'Done' });
+    return out;
+  }
+  const labels = {
+    words: 'Meet words',
+    grammar: day.day === 3 ? 'Grammar & characters' : 'Grammar',
+    reading: 'Reading',
+    tones: day.day === 6 ? 'Checkpoint tones' : 'Tone check',
+    quiz: day.day === 6 ? 'Checkpoint quiz' : 'Quiz',
+    review: 'Flashcard review',
+    listen: 'Listening',
+  };
+  const out = [];
+  for (const act of (day.activities || [])) {
+    if (act === 'words' && !dayMeetWords().length) continue;
+    if (act === 'grammar' && !hasGram && !(day.day === 3 && weekCharNotes().length)) continue;
+    if (act === 'reading' && !hasSent) continue;
+    if (act === 'tones' && !hasTone) continue;
+    if (act === 'quiz' && dayPracticeWords().length < 2 && DATA.words.length < 3) continue;
+    out.push({ kind: act, label: labels[act] || act });
+  }
+  out.push({ kind: 'done', label: 'Done' });
+  return out;
+}
+
+function curWalkStep() {
+  const steps = walkSteps();
+  return steps[Math.min(WALK.step, steps.length - 1)] || { kind: 'done', label: 'Done' };
+}
+
+function curWalkKind() {
+  return TAB === 'walk' ? curWalkStep().kind : null;
+}
+
 function resetWalk() {
-  WALK = { step: 0, meetIdx: 0, readShowPy: false, readShowEn: false, toneDone: 0, toneRight: 0, toneTarget: Math.min(5, Math.max(1, tonePool().length)), quizRight: 0, quizTotal: 0 };
+  const day = activeDayObj();
+  const tPool = walkTonePool();
+  const tGoal = day && day.day <= 5 ? 3 : 5;
+  WALK = { step: 0, meetIdx: 0, readShowPy: false, readShowEn: false, toneDone: 0, toneRight: 0, toneTarget: Math.min(tGoal, Math.max(1, tPool.length)), quizRight: 0, quizTotal: 0 };
   QUIZ = null;
   TONE_ITEM = null;
   TONE_DIGITS = [];
   TONE_RESULT = null;
+  FLASH_IDX = 0;
+  FLASH_SHOWN = false;
+  FLASH_FORCE_ALL = false;
+  const first = walkSteps()[0];
+  if (first && first.kind === 'tones') { nextTone(); return; }
+  if (first && first.kind === 'quiz') startWalkQuiz();
+}
+
+function startWalkQuiz() {
+  const day = activeDayObj();
+  const pool = dayPracticeWords();
+  const maxQ = !day || day.day >= 6 ? 10 : day.day === 5 ? 8 : Math.min(6, Math.max(3, pool.length));
+  startQuiz(pool, maxQ);
 }
 
 function walkAdvanceStep(nextStep) {
-  WALK.step = Math.max(0, Math.min(4, nextStep));
-  if (WALK.step === 1 && !filteredGrammar().length && !weekSentences().length) {
-    WALK.step = 2;
-  }
-  if (WALK.step === 2) {
-    WALK.toneTarget = Math.min(5, Math.max(1, tonePool().length));
+  const steps = walkSteps();
+  WALK.step = Math.max(0, Math.min(steps.length - 1, nextStep));
+  const cur = steps[WALK.step];
+  if (cur.kind === 'tones') {
+    const day = activeDayObj();
+    const tGoal = day && day.day <= 5 ? 3 : 5;
+    WALK.toneTarget = Math.min(tGoal, Math.max(1, walkTonePool().length));
     if (WALK.toneDone >= WALK.toneTarget) { WALK.toneDone = 0; WALK.toneRight = 0; }
-    if (!tonePool().length) { WALK.step = 3; }
-    else { TONE_ITEM = null; nextTone(); return; }
+    TONE_ITEM = null;
+    nextTone();
+    return;
   }
-  if (WALK.step === 3) {
-    startQuiz();
+  if (cur.kind === 'quiz') {
+    startWalkQuiz();
   }
-  if (WALK.step === 4) {
-    markWalkDone(activeWeekNum());
+  if (cur.kind === 'review') {
+    FLASH_IDX = 0;
+    FLASH_SHOWN = false;
+    FLASH_FORCE_ALL = false;
+  }
+  if (cur.kind === 'done') {
+    const wk = activeWeekNum();
+    const day = activeDayObj();
+    if (day) {
+      markDayDone(wk, day.day);
+      if (day.day >= 6) markWalkDone(wk);
+    } else {
+      markWalkDone(wk);
+    }
     populateWeekSelect();
     chime('win');
   }
   render();
 }
 
+function dayBarHtml() {
+  const wk = activeWeekObj();
+  if (!wk || !Array.isArray(wk.days) || !wk.days.length) return '';
+  const done = loadDaysDone();
+  return '<div class="day-bar">' +
+    '<div class="day-pills" role="tablist" aria-label="Lesson days">' +
+      wk.days.map((d) => {
+        const isDone = Boolean(done[wk.week + '-' + d.day]);
+        const isAct = DAY_FILTER === d.day;
+        return '<button type="button" class="dpill' + (isAct ? ' active' : '') + (isDone ? ' done' : '') + '" data-day="' + d.day + '">' +
+          (isDone ? '✓ ' : '') + 'Day ' + d.day + '</button>';
+      }).join('') +
+    '</div>' +
+    '<button type="button" class="dpill' + (DAY_FILTER === 'all' ? ' active' : '') + '" data-day="all">Full week</button>' +
+  '</div>';
+}
+
+function dayHeadHtml() {
+  const day = activeDayObj();
+  if (!day) return '';
+  return '<div class="day-head">' +
+    '<div class="day-head-title">Week ' + activeWeekNum() + ' · Day ' + day.day + ' (' + esc(day.name) + ') — ' + esc(day.title) + '</div>' +
+    '<p class="day-head-sub">' + esc(day.summary) + '</p>' +
+  '</div>';
+}
+
 function walkRailHtml() {
-  const names = ['1. Meet words', '2. Grammar & reading', '3. Tone check', '4. Quiz', '5. Done'];
-  return '<div class="walk-rail">' +
-    '<div class="walk-steps">' + names.map((lbl, i) =>
-      '<button type="button" class="wstep' + (WALK.step === i ? ' active' : i < WALK.step ? ' done' : '') + '" data-ws="' + i + '">' + (i < WALK.step ? '✓ ' : '') + lbl + '</button>'
-    ).join('') + '</div>' +
-    (WALK.step < 4 ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip step →</button>' : '') +
+  const steps = walkSteps();
+  const isLast = WALK.step >= steps.length - 1;
+  return dayBarHtml() + dayHeadHtml() +
+    '<div class="walk-rail">' +
+      '<div class="walk-steps">' + steps.map((s, i) =>
+        '<button type="button" class="wstep' + (WALK.step === i ? ' active' : i < WALK.step ? ' done' : '') + '" data-ws="' + i + '">' + (i < WALK.step ? '✓ ' : '') + (i + 1) + '. ' + esc(s.label) + '</button>'
+      ).join('') + '</div>' +
+      (!isLast ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip step →</button>' : '') +
     '</div>';
 }
 
 function bindWalkRail(el) {
+  el.querySelectorAll('.dpill[data-day]').forEach((b) => b.onclick = () => {
+    const v = b.dataset.day;
+    DAY_FILTER = v === 'all' ? 'all' : Number(v);
+    resetWalk();
+    render();
+  });
   el.querySelectorAll('.wstep[data-ws]').forEach((b) => b.onclick = () => walkAdvanceStep(Number(b.dataset.ws)));
   document.getElementById('w-skip-step')?.addEventListener('click', () => walkAdvanceStep(WALK.step + 1));
 }
 
 function renderWalk(el) {
-  const words = filteredWords();
+  const allWkWords = filteredWords();
   const wkLabel = WEEK_FILTER === 'all' ? 'All weeks' : 'Week ' + activeWeekNum();
-  if (!words.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this selection yet.</p></div>'; return; }
+  const day = activeDayObj();
+  const scopeLabel = day ? wkLabel + ' · Day ' + day.day : wkLabel;
+  if (!allWkWords.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this selection yet.</p></div>'; return; }
 
-  // Step 0: Meet the words
-  if (WALK.step === 0) {
+  const steps = walkSteps();
+  const cur = curWalkStep();
+  const nextStepObj = steps[WALK.step + 1];
+  const nextStepLabel = nextStepObj ? 'Continue to ' + nextStepObj.label.toLowerCase() + ' →' : 'Finish →';
+
+  // Step: Meet words (daily batch or full week)
+  if (cur.kind === 'words') {
+    const words = dayMeetWords();
+    if (!words.length) { walkAdvanceStep(WALK.step + 1); return; }
     const idx = Math.min(WALK.meetIdx, words.length - 1);
     const w = words[idx];
     const pct = Math.round(((idx + 1) / words.length) * 100);
     const isLast = idx + 1 >= words.length;
+    const soundBox = idx === 0 && day?.soundNote
+      ? '<div class="sound-note"><b>Sound focus: ' + esc(day.soundNote.title) + '</b>' +
+          day.soundNote.points.map((pt) => '<p>' + esc(pt) + '</p>').join('') +
+        '</div>'
+      : '';
     const notes = w.charNotes.length ? '<p class="muted" style="margin-top:10px">' + w.charNotes.map((n) => '<strong>' + esc(n.char) + '</strong> ' + esc(n.note)).join(' · ') + '</p>' : '';
     const ex = w.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(w.example.text) + '</div><div class="muted">' + colorPinyin(w.example.pinyin) + ' · ' + esc(w.example.english) + '</div></div>' : '';
     el.innerHTML = '<div class="panel center">' +
       walkRailHtml() +
-      '<div class="top-bar"><span>' + esc(wkLabel) + ' · Word ' + (idx + 1) + ' of ' + words.length + '</span><span>Listen and say it aloud</span></div>' +
+      soundBox +
+      '<div class="top-bar"><span>' + esc(scopeLabel) + ' · Word ' + (idx + 1) + ' of ' + words.length + '</span><span>Listen and say it aloud</span></div>' +
       '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
       '<div class="zh" lang="zh-Hans">' + esc(w.word) + '</div>' +
       '<div class="py">' + colorPinyin(w.pinyin) + '</div>' +
@@ -476,7 +684,7 @@ function renderWalk(el) {
       '<div class="row">' +
         (idx > 0 ? '<button class="btn" id="w-prev">Back</button>' : '') +
         (w.audio ? '<button class="btn" id="w-play">Play audio (<span class="kbd">R</span>)</button>' : '') +
-        '<button class="btn primary" id="w-next">' + (isLast ? (filteredGrammar().length || weekSentences().length ? 'Continue to grammar & reading →' : 'Continue to tone check →') : 'Next word →') + '</button>' +
+        '<button class="btn primary" id="w-next">' + (isLast ? esc(nextStepLabel) : 'Next word →') + '</button>' +
       '</div>' +
       '<p class="muted" style="margin-top:12px"><span class="kbd">Enter</span> or <span class="kbd">Space</span> for the next word</p>' +
       '</div>';
@@ -486,19 +694,23 @@ function renderWalk(el) {
     document.getElementById('w-next')?.addEventListener('click', () => {
       markSeen(w.word, 1);
       chime('right');
-      if (isLast) walkAdvanceStep(1);
+      if (isLast) walkAdvanceStep(WALK.step + 1);
       else { WALK.meetIdx = idx + 1; const nw = words[WALK.meetIdx]; if (nw?.audio) play(nw.audio); render(); }
     });
     return;
   }
 
-  // Step 1: Grammar & reading in context
-  if (WALK.step === 1) {
-    const grams = filteredGrammar();
-    const sents = weekSentences();
+  // Step: Grammar (with character parts on Day 3), Reading, or combined Grammar & Reading (Full week)
+  if (cur.kind === 'grammar' || cur.kind === 'reading' || cur.kind === 'grammar_reading') {
+    const showGram = cur.kind === 'grammar' || cur.kind === 'grammar_reading';
+    const showRead = cur.kind === 'reading' || cur.kind === 'grammar_reading';
+    const grams = showGram ? filteredGrammar() : [];
+    const sents = showRead ? walkSentences() : [];
+    const chars = cur.kind === 'grammar' && day?.day === 3 ? weekCharNotes() : [];
+    const rightHint = showRead ? 'Read aloud before checking pinyin' : 'Key patterns for ' + wkLabel;
     el.innerHTML = '<div class="panel">' +
       walkRailHtml() +
-      '<div class="top-bar"><span>' + esc(wkLabel) + ' · Grammar &amp; sentences</span><span>Read aloud before checking pinyin</span></div>' +
+      '<div class="top-bar"><span>' + esc(scopeLabel) + ' · ' + esc(cur.label) + '</span><span>' + esc(rightHint) + '</span></div>' +
       (grams.length
         ? '<div class="gram-list">' + grams.map((g) =>
             '<article class="gram-card">' +
@@ -509,8 +721,15 @@ function renderWalk(el) {
             '</article>'
           ).join('') + '</div>'
         : '') +
+      (chars.length
+        ? '<h3 class="sec-head" style="margin-top:18px;padding-top:14px">Characters in ' + esc(wkLabel) + '</h3>' +
+          '<p class="muted" style="margin:0 0 8px">How each character is built, to recognise it on sight.</p>' +
+          '<div class="char-grid">' + chars.map((c) =>
+            '<div class="char-card"><span class="ch" lang="zh-Hans">' + esc(c.char) + '</span><span class="cn">' + esc(c.note) + '</span></div>'
+          ).join('') + '</div>'
+        : '') +
       (sents.length
-        ? '<div class="top-bar" style="margin-top:18px;margin-bottom:4px"><strong style="color:var(--fg)">Sentences built from words taught so far</strong>' +
+        ? '<div class="top-bar" style="margin-top:' + (grams.length ? '18px' : '4px') + ';margin-bottom:4px"><strong style="color:var(--fg)">Sentences built from words taught so far</strong>' +
             '<div style="display:flex;gap:6px">' +
               '<button type="button" class="btn sm" id="wr-py">' + (WALK.readShowPy ? 'Hide pinyin' : 'Show pinyin') + '</button>' +
               '<button type="button" class="btn sm" id="wr-en">' + (WALK.readShowEn ? 'Hide English' : 'Show English') + '</button>' +
@@ -524,64 +743,110 @@ function renderWalk(el) {
           ).join('') + '</div>'
         : '') +
       '<div class="row" style="margin-top:20px">' +
-        '<button type="button" class="btn primary" id="wr-next">Continue to tone check →</button>' +
+        '<button type="button" class="btn primary" id="wr-next">' + esc(nextStepLabel) + '</button>' +
       '</div></div>';
     bindWalkRail(el);
     document.getElementById('wr-py')?.addEventListener('click', () => { WALK.readShowPy = !WALK.readShowPy; render(); });
     document.getElementById('wr-en')?.addEventListener('click', () => { WALK.readShowEn = !WALK.readShowEn; render(); });
-    document.getElementById('wr-next')?.addEventListener('click', () => walkAdvanceStep(2));
+    document.getElementById('wr-next')?.addEventListener('click', () => walkAdvanceStep(WALK.step + 1));
     return;
   }
 
-  // Step 2: Tone check
-  if (WALK.step === 2) {
+  // Step: Tone check
+  if (cur.kind === 'tones') {
     renderTones(el, true);
     return;
   }
 
-  // Step 3: Quiz
-  if (WALK.step === 3) {
+  // Step: Quiz
+  if (cur.kind === 'quiz') {
     renderQuiz(el, true);
     return;
   }
 
-  // Step 4: Done
+  // Step: Flashcard review (Day 7)
+  if (cur.kind === 'review') {
+    renderFlash(el, true);
+    return;
+  }
+
+  // Step: Listening (Day 7)
+  if (cur.kind === 'listen') {
+    const listenRes = (DATA.resources || []).filter((r) => r.category === 'listening');
+    listenRes.sort((a, b) => Number(Boolean(b.forCurrentWeek)) - Number(Boolean(a.forCurrentWeek)));
+    const picks = listenRes.slice(0, 4);
+    el.innerHTML = '<div class="panel">' +
+      walkRailHtml() +
+      '<div class="top-bar"><span>' + esc(scopeLabel) + ' · Beginner listening</span><span>Watch 10 min without pausing for every word</span></div>' +
+      '<p class="prose" style="margin-bottom:14px">Pick one comprehensible-input playlist below and follow the visuals and story. Understanding the gist counts — you do not need to catch every word.</p>' +
+      '<div class="res-grid">' + picks.map((r) =>
+        '<div class="res-card"><div>' +
+          '<h4><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a></h4>' +
+          '<div class="res-meta" style="margin-top:6px"><span class="meta-tag">' + esc(r.cost) + '</span>' +
+            (r.forCurrentWeek ? '<span class="meta-tag accent">Week ' + DATA.meta.currentWeek + '</span>' : '') +
+          '</div>' +
+          '<p class="muted" style="margin:8px 0 0">' + esc(r.blurb) + '</p>' +
+        '</div><div class="res-links"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Open playlist →</a></div></div>'
+      ).join('') + '</div>' +
+      '<div class="row" style="margin-top:20px">' +
+        '<button type="button" class="btn primary" id="wl-done">Finish Day 7 ✓</button>' +
+        '<button type="button" class="btn" id="wl-paths">All study tools</button>' +
+      '</div></div>';
+    bindWalkRail(el);
+    document.getElementById('wl-done')?.addEventListener('click', () => walkAdvanceStep(WALK.step + 1));
+    document.getElementById('wl-paths')?.addEventListener('click', () => { TAB = 'paths'; render(); });
+    return;
+  }
+
+  // Step: Done
+  const wk = activeWeekObj();
+  const nextDay = day && wk?.days ? wk.days.find((d) => d.day === day.day + 1) : null;
   const nextWk = DATA.weeks.find((x) => x.week === activeWeekNum() + 1);
+  const doneMsg = day
+    ? (day.words.length ? 'You finished Day ' + day.day + ' (' + day.words.length + ' new words).' : 'You finished Day ' + day.day + ' of ' + wkLabel + '.')
+    : 'You went through all ' + allWkWords.length + ' words for ' + wkLabel + '.';
   el.innerHTML = '<div class="panel center">' +
     walkRailHtml() +
     '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
-    '<span class="meta-tag accent">' + esc(wkLabel) + ' finished</span>' +
+    '<span class="meta-tag accent">' + esc(scopeLabel) + ' finished</span>' +
     '<div class="zh" style="margin-top:10px;color:var(--accent)">✓</div>' +
-    '<p class="en">You went through all ' + words.length + ' words for ' + esc(wkLabel) + '.</p>' +
+    '<p class="en">' + esc(doneMsg) + '</p>' +
     '<p class="muted">' +
       (WALK.toneDone ? 'Tone check: ' + WALK.toneRight + '/' + WALK.toneDone + (WALK.quizTotal ? ' · ' : '') : '') +
       (WALK.quizTotal ? 'Quiz: ' + WALK.quizRight + '/' + WALK.quizTotal : 'Keep the word list open during stream if you want a quick reference.') +
     '</p>' +
     '<div class="row">' +
-      '<button class="btn primary" id="w-cram">Open word list</button>' +
-      (nextWk ? '<button class="btn good" id="w-next-wk">Week ' + nextWk.week + ' →</button>' : '') +
+      (nextDay ? '<button class="btn primary" id="w-next-day">Continue to Day ' + nextDay.day + ' →</button>' : '') +
+      (!nextDay && nextWk ? '<button class="btn primary" id="w-next-wk">Week ' + nextWk.week + ' →</button>' : '') +
+      '<button class="btn' + (!nextDay && !nextWk ? ' primary' : '') + '" id="w-cram">Open word list</button>' +
       '<button class="btn" id="w-paths">Study guide &amp; tools</button>' +
       '<button class="btn ghost" id="w-restart">Run again</button>' +
     '</div></div>';
   bindWalkRail(el);
+  document.getElementById('w-next-day')?.addEventListener('click', () => {
+    DAY_FILTER = nextDay.day;
+    resetWalk();
+    render();
+  });
   document.getElementById('w-cram').onclick = () => { TAB = 'cram'; render(); };
   document.getElementById('w-paths').onclick = () => { TAB = 'paths'; render(); };
   document.getElementById('w-restart').onclick = () => { resetWalk(); render(); };
   document.getElementById('w-next-wk')?.addEventListener('click', () => {
     WEEK_FILTER = String(nextWk.week);
     document.getElementById('wk-global').value = WEEK_FILTER;
+    pickInitialDay();
     resetWalk();
     render();
   });
 }
 
 // ---- Tab 1: Quiz (a/b/c) --------------------------------------------------
-function startQuiz() {
-  const pool = filteredWords();
+function startQuiz(poolOverride = null, maxQ = 10) {
+  const pool = poolOverride || filteredWords();
   const all = DATA.words;
-  if (pool.length < 3 && all.length < 3) { QUIZ = null; return; }
-  const source = pool.length >= 3 ? pool : all;
-  const qs = shuffle(source).slice(0, Math.min(10, source.length)).map((w) => {
+  if (pool.length < 2 && all.length < 3) { QUIZ = null; return; }
+  const source = pool.length >= 2 ? pool : all;
+  const qs = shuffle(source).slice(0, Math.min(maxQ, source.length)).map((w) => {
     const right = w.meaning.split(';')[0].trim();
     const wrongs = [];
     for (const o of shuffle(all)) {
@@ -623,10 +888,10 @@ function nextQuiz() {
   QUIZ.picked = null;
   if (QUIZ.idx >= QUIZ.qs.length) {
     QUIZ.done = true;
-    if (TAB === 'walk' && WALK.step === 3) {
+    if (curWalkKind() === 'quiz') {
       WALK.quizRight = QUIZ.right;
       WALK.quizTotal = QUIZ.qs.length;
-      walkAdvanceStep(4);
+      walkAdvanceStep(WALK.step + 1);
       return;
     }
     if (QUIZ.right / QUIZ.qs.length >= 0.7) chime('win');
@@ -669,7 +934,7 @@ function renderQuiz(el, inWalk = false) {
     (answered && q.word.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(q.word.example.text) + '</div><div class="muted">' + colorPinyin(q.word.example.pinyin) + ' · ' + esc(q.word.example.english) + '</div></div>' : '') +
     '<div class="row">' +
       (answered && q.word.audio ? '<button class="btn" id="q-play">Replay audio</button>' : '') +
-      (answered ? '<button class="btn primary" id="q-next">' + (QUIZ.idx + 1 >= QUIZ.qs.length ? (inWalk ? 'Finish walkthrough' : 'See result') : 'Next word →') + '</button>' : '') +
+      (answered ? '<button class="btn primary" id="q-next">' + (QUIZ.idx + 1 >= QUIZ.qs.length ? (inWalk ? (activeDayObj() ? 'Finish Day ' + activeDayObj().day : 'Finish walkthrough') : 'See result') : 'Next word →') + '</button>' : '') +
     '</div>' +
     '<p class="muted" style="margin-top:14px">Keys: <span class="kbd">a</span> <span class="kbd">b</span> <span class="kbd">c</span> to answer · <span class="kbd">Enter</span> or <span class="kbd">Space</span> for next</p>' +
     '</div>';
@@ -696,23 +961,31 @@ function gradeFlash(word, days) {
   render();
 }
 
-function renderFlash(el) {
+function renderFlash(el, inWalk = false) {
   const pool = filteredWords();
   const list = dueWords();
   const prog = loadProg();
   const doneInPool = pool.filter((w) => prog[w.word] && prog[w.word].due > Date.now()).length;
   const pct = pool.length ? Math.round((doneInPool / pool.length) * 100) : 0;
-  if (!pool.length) { el.innerHTML = '<div class="panel center"><p class="muted">No words in this selection.</p></div>'; return; }
+  if (!pool.length) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">No words in this selection.</p></div>'; if (inWalk) bindWalkRail(el); return; }
   if (!list.length) {
     el.innerHTML = '<div class="panel center">' +
+      (inWalk ? walkRailHtml() : '') +
       '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
       '<span class="meta-tag accent">Done for now</span>' +
       '<div class="zh" style="margin-top:10px;color:var(--accent)">✓</div>' +
       '<p class="en">All ' + pool.length + ' words in this selection are reviewed.</p>' +
       '<p class="muted">Due dates are stored locally in this browser. Come back tomorrow, or run a quick quiz.</p>' +
-      '<div class="row"><button class="btn primary" id="f-quiz">Run quiz</button><button class="btn" id="f-all">Review all anyway</button></div>' +
+      '<div class="row">' +
+        (inWalk ? '<button class="btn primary" id="f-walk-next">Continue to listening →</button>' : '<button class="btn primary" id="f-quiz">Run quiz</button>') +
+        '<button class="btn" id="f-all">Review all anyway</button></div>' +
       '</div>';
-    document.getElementById('f-quiz').onclick = () => { TAB = 'quiz'; startQuiz(); render(); };
+    if (inWalk) {
+      bindWalkRail(el);
+      document.getElementById('f-walk-next').onclick = () => walkAdvanceStep(WALK.step + 1);
+    } else {
+      document.getElementById('f-quiz').onclick = () => { TAB = 'quiz'; startQuiz(); render(); };
+    }
     document.getElementById('f-all').onclick = () => { FLASH_FORCE_ALL = true; FLASH_IDX = 0; render(); };
     return;
   }
@@ -720,6 +993,7 @@ function renderFlash(el) {
   const ex = FLASH_SHOWN && w.example ? '<div class="ex"><div class="zh-ex" lang="zh-Hans">' + esc(w.example.text) + '</div><div class="muted">' + colorPinyin(w.example.pinyin) + ' · ' + esc(w.example.english) + '</div></div>' : '';
   const notes = FLASH_SHOWN && w.charNotes.length ? '<p class="muted" style="margin-top:10px">' + w.charNotes.map((n) => '<strong>' + esc(n.char) + '</strong> ' + esc(n.note)).join(' · ') + '</p>' : '';
   el.innerHTML = '<div class="panel center">' +
+    (inWalk ? walkRailHtml() : '') +
     '<div class="top-bar"><span>Week ' + w.week + ' · ' + doneInPool + ' of ' + pool.length + ' done</span>' +
     '<span>' + list.length + ' remaining</span></div>' +
     '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
@@ -735,6 +1009,7 @@ function renderFlash(el) {
         ? '<button class="btn primary" id="btn-show">Show answer</button>'
         : '<button class="btn bad" id="btn-again">1 · Again</button><button class="btn good" id="btn-good">2 · Good (2d)</button><button class="btn primary" id="btn-easy">3 · Easy (6d)</button>') +
     '</div></div>';
+  if (inWalk) bindWalkRail(el);
   const reveal = () => { if (FLASH_SHOWN) return; FLASH_SHOWN = true; if (w.audio) play(w.audio); render(); };
   document.getElementById('f-tap')?.addEventListener('click', reveal);
   document.getElementById('btn-show')?.addEventListener('click', reveal);
@@ -751,7 +1026,7 @@ function tonePool() {
 }
 
 function nextTone() {
-  const pool = tonePool();
+  const pool = curWalkKind() === 'tones' ? walkTonePool() : tonePool();
   TONE_ITEM = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   TONE_DIGITS = [];
   TONE_RESULT = null;
@@ -770,7 +1045,7 @@ function pushToneDigit(d) {
     TONE_SCORE.total++;
     if (ok) { TONE_SCORE.right++; TONE_SCORE.streak++; chime('right'); }
     else { TONE_SCORE.streak = 0; chime('wrong'); }
-    if (TAB === 'walk' && WALK.step === 2) {
+    if (curWalkKind() === 'tones') {
       WALK.toneDone++;
       if (ok) WALK.toneRight++;
     }
@@ -780,7 +1055,7 @@ function pushToneDigit(d) {
 }
 
 function renderTones(el, inWalk = false) {
-  const pool = tonePool();
+  const pool = inWalk ? walkTonePool() : tonePool();
   if (!pool.length) { el.innerHTML = '<div class="panel center">' + (inWalk ? walkRailHtml() : '') + '<p class="muted">No two-syllable recordings in this selection yet.</p></div>'; if (inWalk) bindWalkRail(el); return; }
   if (!TONE_ITEM) { nextTone(); return; }
   const pads = [
@@ -792,6 +1067,8 @@ function renderTones(el, inWalk = false) {
   ];
   const walkDoneTone = inWalk && WALK.toneDone >= WALK.toneTarget;
   const walkPct = inWalk ? Math.min(100, Math.round((WALK.toneDone / WALK.toneTarget) * 100)) : 0;
+  const nextObj = inWalk ? walkSteps()[WALK.step + 1] : null;
+  const doneBtnLabel = nextObj ? 'Continue to ' + nextObj.label.toLowerCase() + ' →' : 'Finish →';
   el.innerHTML = '<div class="panel center">' +
     (inWalk ? walkRailHtml() : '') +
     '<div class="top-bar"><span>' + (inWalk ? 'Tone check ' + Math.min(WALK.toneDone + (TONE_RESULT ? 0 : 1), WALK.toneTarget) + ' of ' + WALK.toneTarget : 'Score ' + TONE_SCORE.right + '/' + TONE_SCORE.total) + '</span>' +
@@ -811,12 +1088,12 @@ function renderTones(el, inWalk = false) {
         '<p style="color:' + (TONE_RESULT.ok ? 'var(--accent)' : 'var(--danger)') + ';font-weight:600;margin-top:10px">' +
           (TONE_RESULT.ok ? 'Right.' : 'You entered ' + esc(TONE_RESULT.got) + ' · heard ' + esc(TONE_ITEM.tones)) +
         '</p>' +
-        '<div class="row"><button class="btn primary" id="t-next">' + (walkDoneTone ? 'Continue to quiz →' : 'Next word (<span class="kbd">Enter</span>)') + '</button></div>') +
+        '<div class="row"><button class="btn primary" id="t-next">' + (walkDoneTone ? esc(doneBtnLabel) : 'Next word (<span class="kbd">Enter</span>)') + '</button></div>') +
     '</div>';
   if (inWalk) bindWalkRail(el);
   document.getElementById('t-play')?.addEventListener('click', () => play(TONE_ITEM.audio));
   document.getElementById('t-back')?.addEventListener('click', () => { TONE_DIGITS = []; render(); });
-  document.getElementById('t-next')?.addEventListener('click', () => { if (walkDoneTone) walkAdvanceStep(3); else nextTone(); });
+  document.getElementById('t-next')?.addEventListener('click', () => { if (walkDoneTone) walkAdvanceStep(WALK.step + 1); else nextTone(); });
   el.querySelectorAll('.tpad').forEach((b) => b.onclick = () => pushToneDigit(b.dataset.d));
 }
 
@@ -976,6 +1253,7 @@ function populateWeekSelect() {
   sel.onchange = (e) => {
     WEEK_FILTER = e.target.value;
     FLASH_IDX = 0; FLASH_SHOWN = false; FLASH_FORCE_ALL = false;
+    pickInitialDay();
     resetWalk();
     render();
   };
@@ -993,7 +1271,12 @@ function render() {
 }
 
 for (const id of ['walk', 'quiz', 'flash', 'tones', 'cram', 'paths']) {
-  document.getElementById('tab-' + id).onclick = () => { TAB = id; render(); };
+  document.getElementById('tab-' + id).onclick = () => {
+    TAB = id;
+    if (id === 'quiz') QUIZ = null;
+    if (id === 'tones') { TONE_ITEM = null; TONE_DIGITS = []; TONE_RESULT = null; }
+    render();
+  };
 }
 document.getElementById('btn-guide').onclick = () => {
   const g = document.getElementById('guide-box');
@@ -1008,8 +1291,8 @@ document.addEventListener('keydown', (e) => {
   if (!DATA || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
   const k = e.key.toLowerCase();
-  if (TAB === 'walk' && WALK.step === 0) {
-    const words = filteredWords();
+  if (curWalkKind() === 'words') {
+    const words = dayMeetWords();
     if (!words.length) return;
     const idx = Math.min(WALK.meetIdx, words.length - 1);
     const w = words[idx];
@@ -1018,19 +1301,19 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       markSeen(w.word, 1);
       chime('right');
-      if (idx + 1 >= words.length) walkAdvanceStep(1);
+      if (idx + 1 >= words.length) walkAdvanceStep(WALK.step + 1);
       else { WALK.meetIdx = idx + 1; const nw = words[WALK.meetIdx]; if (nw?.audio) play(nw.audio); render(); }
     }
     return;
   }
-  const activeQuiz = (TAB === 'quiz' || (TAB === 'walk' && WALK.step === 3)) && QUIZ && !QUIZ.done;
-  const activeTones = (TAB === 'tones' || (TAB === 'walk' && WALK.step === 2)) && TONE_ITEM;
+  const activeQuiz = (TAB === 'quiz' || curWalkKind() === 'quiz') && QUIZ && !QUIZ.done;
+  const activeTones = (TAB === 'tones' || curWalkKind() === 'tones') && TONE_ITEM;
   if (activeQuiz) {
     if (QUIZ.picked === null && (k === 'a' || k === 'b' || k === 'c')) { e.preventDefault(); pickQuiz('abc'.indexOf(k)); }
     else if (QUIZ.picked === null && (k === '1' || k === '2' || k === '3')) { e.preventDefault(); pickQuiz(Number(k) - 1); }
     else if (QUIZ.picked !== null && (k === 'enter' || k === ' ')) { e.preventDefault(); nextQuiz(); }
     else if (QUIZ.picked !== null && k === 'r') { e.preventDefault(); play(QUIZ.qs[QUIZ.idx].word.audio); }
-  } else if (TAB === 'flash') {
+  } else if (TAB === 'flash' || curWalkKind() === 'review') {
     const list = dueWords();
     if (!list.length) return;
     const w = list[FLASH_IDX % list.length];
@@ -1045,7 +1328,7 @@ document.addEventListener('keydown', (e) => {
     else if (!TONE_RESULT && k === 'backspace') { e.preventDefault(); TONE_DIGITS.pop(); render(); }
     else if (TONE_RESULT && k === 'enter') {
       e.preventDefault();
-      if (TAB === 'walk' && WALK.toneDone >= WALK.toneTarget) walkAdvanceStep(3);
+      if (curWalkKind() === 'tones' && WALK.toneDone >= WALK.toneTarget) walkAdvanceStep(WALK.step + 1);
       else nextTone();
     }
   }
@@ -1056,6 +1339,8 @@ fetch('./data.json').then((r) => r.json()).then((d) => {
   document.getElementById('meta').textContent = 'Through Week ' + d.meta.currentWeek + ' · ' + d.meta.wordCount + ' words · saved in this browser';
   document.getElementById('credits').textContent = d.credits.join(' · ');
   populateWeekSelect();
+  pickInitialDay();
+  resetWalk();
   render();
 }).catch(() => {
   document.getElementById('app').innerHTML = '<div class="panel"><p>Serve this folder over HTTP (for example GitHub Pages or a local web server) so data.json can load.</p></div>';

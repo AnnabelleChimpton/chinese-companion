@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-16T02:40:37.412Z",
+    "generatedAt": "2026-12-16T02:58:02.947Z",
     "currentWeek": 1,
     "wordCount": 18,
     "audioCount": 18
@@ -9,7 +9,143 @@
     {
       "week": 1,
       "title": "Hello, thank you, goodbye",
-      "count": 18
+      "count": 18,
+      "days": [
+        {
+          "day": 1,
+          "name": "Mon",
+          "title": "First words & tones 1 and 4",
+          "summary": "Meet the first 5 words of Week 1, check your ear on tones, and run a quick quiz.",
+          "words": [
+            "你好",
+            "你",
+            "我",
+            "您",
+            "好"
+          ],
+          "soundNote": {
+            "title": "Tones 1 and 4",
+            "points": [
+              "Every Mandarin syllable has a tone: a pitch shape that is part of the word. Tone 1 stays high and level. Tone 4 starts high and falls."
+            ]
+          },
+          "activities": [
+            "words",
+            "tones",
+            "quiz"
+          ]
+        },
+        {
+          "day": 2,
+          "name": "Tue",
+          "title": "Next words & tones 2 and 3",
+          "summary": "Add 5 more words, read early sentences in context, and quiz Days 1–2 together.",
+          "words": [
+            "再见",
+            "谢谢",
+            "不客气",
+            "对不起",
+            "没关系"
+          ],
+          "soundNote": {
+            "title": "Tones 2 and 3",
+            "points": [
+              "Tone 2 rises. Tone 3 is a low tone: learn it as low and flat. The rise at the end of a third tone is heard only when the syllable is said alone or with emphasis, which is how these recordings were made."
+            ]
+          },
+          "activities": [
+            "words",
+            "reading",
+            "quiz"
+          ]
+        },
+        {
+          "day": 3,
+          "name": "Wed",
+          "title": "Words, grammar & characters",
+          "summary": "Learn 4 words, look at how Week 1's grammar and characters work, then drill tones.",
+          "words": [
+            "请",
+            "是",
+            "不",
+            "很"
+          ],
+          "soundNote": {
+            "title": "All four tones",
+            "points": [
+              "The same syllable in all four tones. Single syllables are only the way in: from the fourth day of the plan the tone work moves to two-syllable words in the tone-pair trainer, because learners who are nearly perfect on single syllables can still fail to hear tones inside words."
+            ]
+          },
+          "activities": [
+            "words",
+            "grammar",
+            "tones",
+            "quiz"
+          ]
+        },
+        {
+          "day": 4,
+          "name": "Thu",
+          "title": "Final new words & reading",
+          "summary": "Finish the last 4 words of Week 1, then read the sentences aloud before checking pinyin.",
+          "words": [
+            "吗",
+            "也",
+            "他",
+            "她"
+          ],
+          "soundNote": {
+            "title": "A puff of air: b/p, d/t, g/k",
+            "points": [
+              "b and p, d and t, g and k are not told apart by voicing as in English. The mouth does the same thing for both; the second of each pair has a strong puff of air and the first has almost none."
+            ]
+          },
+          "activities": [
+            "words",
+            "reading",
+            "tones",
+            "quiz"
+          ]
+        },
+        {
+          "day": 5,
+          "name": "Fri",
+          "title": "Grammar & read aloud",
+          "summary": "Put all 18 words of Week 1 together: review the patterns, read sentences aloud, and run a full-week quiz.",
+          "words": [],
+          "soundNote": null,
+          "activities": [
+            "grammar",
+            "reading",
+            "tones",
+            "quiz"
+          ]
+        },
+        {
+          "day": 6,
+          "name": "Sat",
+          "title": "Week checkpoint",
+          "summary": "Close out Week 1 with a tone check and a 10-question a/b/c quiz across all 18 words.",
+          "words": [],
+          "soundNote": null,
+          "activities": [
+            "tones",
+            "quiz"
+          ]
+        },
+        {
+          "day": 7,
+          "name": "Sun",
+          "title": "Light review & listening",
+          "summary": "Review any missed or due flashcards, then spend 10 minutes on beginner listening matched to this week.",
+          "words": [],
+          "soundNote": null,
+          "activities": [
+            "review",
+            "listen"
+          ]
+        }
+      ]
     }
   ],
   "words": [
