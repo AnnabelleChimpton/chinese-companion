@@ -177,6 +177,15 @@ try {
   .res-links a { text-decoration:none; font-weight:500; }
   .res-links a:hover { text-decoration:underline; }
 
+  .gram-list { display:grid; gap:10px; margin-top:12px; text-align:left; }
+  .gram-card { background:var(--sunken); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .gram-card h3 { margin:0 0 6px; font-size:15px; font-weight:600; }
+  .gram-pat { font-family:var(--font-zh); font-size:18px; padding:6px 10px; border-radius:6px; background:var(--surface); border:1px solid var(--line); margin:6px 0 8px; }
+  .sent-list { display:grid; gap:10px; margin-top:12px; text-align:left; }
+  .sent-card { background:var(--sunken); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:12px 14px; }
+  .sent-zh { font-family:var(--font-zh); font-size:22px; line-height:1.35; }
+  .sent-sub { margin-top:4px; font-size:14px; color:var(--fg-soft); }
+
   .muted { color:var(--muted); font-size:13px; }
   .kbd { display:inline-block; padding:1px 5px; border-radius:4px; border:1px solid var(--line); background:var(--sunken); font-size:12px; font-family:var(--font-mono); color:var(--fg-soft); }
   footer { max-width:900px; margin:8px auto 32px; padding:0 20px; color:var(--muted); font-size:12px; line-height:1.5; }
@@ -240,8 +249,8 @@ let RES_CAT = 'all';
 let SFX_ON = true;
 let AUDIO_CTX = null;
 
-// Walkthrough state (0: Meet words, 1: Tones, 2: Quiz, 3: Done)
-let WALK = { step: 0, meetIdx: 0, toneDone: 0, toneRight: 0, toneTarget: 5, quizRight: 0, quizTotal: 0 };
+// Walkthrough state (0: Meet words, 1: Grammar & reading, 2: Tone check, 3: Quiz, 4: Done)
+let WALK = { step: 0, meetIdx: 0, readShowPy: false, readShowEn: false, toneDone: 0, toneRight: 0, toneTarget: 5, quizRight: 0, quizTotal: 0 };
 
 // Flashcard state
 let FLASH_IDX = 0;
@@ -306,15 +315,48 @@ function chime(kind) {
   } catch {}
 }
 
-const TONE_MAP = { ā:1,ē:1,ī:1,ō:1,ū:1,ǖ:1, á:2,é:2,í:2,ó:2,ú:2,ǘ:2, ǎ:3,ě:3,ǐ:3,ǒ:3,ǔ:3,ǚ:3, à:4,è:4,ì:4,ò:4,ù:4,ǜ:4 };
-function toneOfSyl(s) {
-  for (const ch of s.toLowerCase()) if (TONE_MAP[ch]) return TONE_MAP[ch];
-  return 5;
+const PY_MARKS = { ā:['a',1],á:['a',2],ǎ:['a',3],à:['a',4], ē:['e',1],é:['e',2],ě:['e',3],è:['e',4], ī:['i',1],í:['i',2],ǐ:['i',3],ì:['i',4], ō:['o',1],ó:['o',2],ǒ:['o',3],ò:['o',4], ū:['u',1],ú:['u',2],ǔ:['u',3],ù:['u',4], ǖ:['ü',1],ǘ:['ü',2],ǚ:['ü',3],ǜ:['ü',4], ń:['n',2],ň:['n',3],ǹ:['n',4], ḿ:['m',2] };
+const PY_INITS = ['', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+const PY_FINS = ['a', 'o', 'e', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'ang', 'eng', 'ong', 'er', 'i', 'ia', 'ie', 'iao', 'iu', 'ian', 'in', 'iang', 'ing', 'iong', 'u', 'ua', 'uo', 'uai', 'ui', 'uan', 'un', 'uang', 'ueng', 'ü', 'üe', 'üan', 'ün', 'v', 've', 'ue', 'ê', 'io'];
+const PY_SYLS = new Set(['r', 'n', 'ng', 'm', 'hm', 'hng']);
+for (const i of PY_INITS) for (const f of PY_FINS) PY_SYLS.add(i + f);
+function splitPy(plain) {
+  const memo = new Map();
+  const go = (at) => {
+    if (at === plain.length) return [];
+    if (memo.has(at)) return memo.get(at);
+    let out = null;
+    for (let len = Math.min(6, plain.length - at); len >= 1 && !out; len--) {
+      if (!PY_SYLS.has(plain.slice(at, at + len))) continue;
+      const rest = go(at + len);
+      if (rest) out = [len, ...rest];
+    }
+    memo.set(at, out);
+    return out;
+  };
+  return go(0);
 }
 function colorPinyin(py) {
-  return String(py || '').split(/(\s+)/).map((tok) => {
-    if (!tok.trim()) return esc(tok);
-    return '<span class="tone-' + toneOfSyl(tok) + '">' + esc(tok) + '</span>';
+  return String(py || '').split(/([A-Za-zÀ-ɏüÜḿ]+)/).map((part) => {
+    if (!part) return '';
+    if (!/[A-Za-zÀ-ɏüÜḿ]/.test(part[0])) return esc(part);
+    const chars = [...part];
+    let plain = '';
+    const tones = [];
+    for (const ch of chars) {
+      const m = PY_MARKS[ch.toLowerCase()];
+      plain += m ? m[0] : ch.toLowerCase();
+      tones.push(m ? m[1] : 0);
+    }
+    const cut = splitPy(plain);
+    if (!cut) return '<span class="tone-' + (tones.find((x) => x > 0) || 5) + '">' + esc(part) + '</span>';
+    let at = 0;
+    return cut.map((len) => {
+      const t = tones.slice(at, at + len).find((x) => x > 0) || 5;
+      const s = chars.slice(at, at + len).join('');
+      at += len;
+      return '<span class="tone-' + t + '">' + esc(s) + '</span>';
+    }).join('');
   }).join('');
 }
 
@@ -345,8 +387,28 @@ function activeWeekNum() {
   return WEEK_FILTER === 'current' ? DATA.meta.currentWeek : WEEK_FILTER === 'all' ? DATA.meta.currentWeek : Number(WEEK_FILTER);
 }
 
+function filteredGrammar() {
+  if (!DATA || !Array.isArray(DATA.grammar)) return [];
+  if (WEEK_FILTER === 'all') return DATA.grammar;
+  const w = WEEK_FILTER === 'current' ? DATA.meta.currentWeek : Number(WEEK_FILTER);
+  return DATA.grammar.filter((g) => g.week === w);
+}
+
+function weekSentences() {
+  const seen = new Set();
+  const out = [];
+  for (const w of filteredWords()) {
+    if (w.example && !seen.has(w.example.text)) {
+      seen.add(w.example.text);
+      out.push(w.example);
+      if (out.length >= 6) break;
+    }
+  }
+  return out;
+}
+
 function resetWalk() {
-  WALK = { step: 0, meetIdx: 0, toneDone: 0, toneRight: 0, toneTarget: Math.min(5, Math.max(1, tonePool().length)), quizRight: 0, quizTotal: 0 };
+  WALK = { step: 0, meetIdx: 0, readShowPy: false, readShowEn: false, toneDone: 0, toneRight: 0, toneTarget: Math.min(5, Math.max(1, tonePool().length)), quizRight: 0, quizTotal: 0 };
   QUIZ = null;
   TONE_ITEM = null;
   TONE_DIGITS = [];
@@ -354,17 +416,20 @@ function resetWalk() {
 }
 
 function walkAdvanceStep(nextStep) {
-  WALK.step = Math.max(0, Math.min(3, nextStep));
-  if (WALK.step === 1) {
-    WALK.toneTarget = Math.min(5, Math.max(1, tonePool().length));
-    if (WALK.toneDone >= WALK.toneTarget) { WALK.toneDone = 0; WALK.toneRight = 0; }
-    if (!tonePool().length) { WALK.step = 2; }
-    else { TONE_ITEM = null; nextTone(); return; }
+  WALK.step = Math.max(0, Math.min(4, nextStep));
+  if (WALK.step === 1 && !filteredGrammar().length && !weekSentences().length) {
+    WALK.step = 2;
   }
   if (WALK.step === 2) {
-    startQuiz();
+    WALK.toneTarget = Math.min(5, Math.max(1, tonePool().length));
+    if (WALK.toneDone >= WALK.toneTarget) { WALK.toneDone = 0; WALK.toneRight = 0; }
+    if (!tonePool().length) { WALK.step = 3; }
+    else { TONE_ITEM = null; nextTone(); return; }
   }
   if (WALK.step === 3) {
+    startQuiz();
+  }
+  if (WALK.step === 4) {
     markWalkDone(activeWeekNum());
     populateWeekSelect();
     chime('win');
@@ -373,12 +438,12 @@ function walkAdvanceStep(nextStep) {
 }
 
 function walkRailHtml() {
-  const names = ['1. Meet words', '2. Tone check', '3. Quiz', '4. Done'];
+  const names = ['1. Meet words', '2. Grammar & reading', '3. Tone check', '4. Quiz', '5. Done'];
   return '<div class="walk-rail">' +
     '<div class="walk-steps">' + names.map((lbl, i) =>
       '<button type="button" class="wstep' + (WALK.step === i ? ' active' : i < WALK.step ? ' done' : '') + '" data-ws="' + i + '">' + (i < WALK.step ? '✓ ' : '') + lbl + '</button>'
     ).join('') + '</div>' +
-    (WALK.step < 3 ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip step →</button>' : '') +
+    (WALK.step < 4 ? '<button type="button" class="btn sm ghost" id="w-skip-step">Skip step →</button>' : '') +
     '</div>';
 }
 
@@ -411,7 +476,7 @@ function renderWalk(el) {
       '<div class="row">' +
         (idx > 0 ? '<button class="btn" id="w-prev">Back</button>' : '') +
         (w.audio ? '<button class="btn" id="w-play">Play audio (<span class="kbd">R</span>)</button>' : '') +
-        '<button class="btn primary" id="w-next">' + (isLast ? 'Continue to tone check →' : 'Next word →') + '</button>' +
+        '<button class="btn primary" id="w-next">' + (isLast ? (filteredGrammar().length || weekSentences().length ? 'Continue to grammar & reading →' : 'Continue to tone check →') : 'Next word →') + '</button>' +
       '</div>' +
       '<p class="muted" style="margin-top:12px"><span class="kbd">Enter</span> or <span class="kbd">Space</span> for the next word</p>' +
       '</div>';
@@ -427,19 +492,60 @@ function renderWalk(el) {
     return;
   }
 
-  // Step 1: Tone check
+  // Step 1: Grammar & reading in context
   if (WALK.step === 1) {
+    const grams = filteredGrammar();
+    const sents = weekSentences();
+    el.innerHTML = '<div class="panel">' +
+      walkRailHtml() +
+      '<div class="top-bar"><span>' + esc(wkLabel) + ' · Grammar &amp; sentences</span><span>Read aloud before checking pinyin</span></div>' +
+      (grams.length
+        ? '<div class="gram-list">' + grams.map((g) =>
+            '<article class="gram-card">' +
+              '<h3>' + esc(g.title) + '</h3>' +
+              '<div class="gram-pat" lang="zh-Hans">' + esc(g.pattern) + '</div>' +
+              '<p class="prose">' + esc(g.explanation) + '</p>' +
+              '<p class="muted" style="margin-top:8px"><a href="' + esc(g.wikiUrl) + '" target="_blank" rel="noopener">Full entry on Chinese Grammar Wiki →</a></p>' +
+            '</article>'
+          ).join('') + '</div>'
+        : '') +
+      (sents.length
+        ? '<div class="top-bar" style="margin-top:18px;margin-bottom:4px"><strong style="color:var(--fg)">Sentences built from words taught so far</strong>' +
+            '<div style="display:flex;gap:6px">' +
+              '<button type="button" class="btn sm" id="wr-py">' + (WALK.readShowPy ? 'Hide pinyin' : 'Show pinyin') + '</button>' +
+              '<button type="button" class="btn sm" id="wr-en">' + (WALK.readShowEn ? 'Hide English' : 'Show English') + '</button>' +
+            '</div></div>' +
+          '<div class="sent-list">' + sents.map((s) =>
+            '<div class="sent-card">' +
+              '<div class="sent-zh" lang="zh-Hans">' + esc(s.text) + '</div>' +
+              (WALK.readShowPy ? '<div class="sent-sub">' + colorPinyin(s.pinyin) + '</div>' : '') +
+              (WALK.readShowEn ? '<div class="sent-sub">' + esc(s.english) + '</div>' : '') +
+            '</div>'
+          ).join('') + '</div>'
+        : '') +
+      '<div class="row" style="margin-top:20px">' +
+        '<button type="button" class="btn primary" id="wr-next">Continue to tone check →</button>' +
+      '</div></div>';
+    bindWalkRail(el);
+    document.getElementById('wr-py')?.addEventListener('click', () => { WALK.readShowPy = !WALK.readShowPy; render(); });
+    document.getElementById('wr-en')?.addEventListener('click', () => { WALK.readShowEn = !WALK.readShowEn; render(); });
+    document.getElementById('wr-next')?.addEventListener('click', () => walkAdvanceStep(2));
+    return;
+  }
+
+  // Step 2: Tone check
+  if (WALK.step === 2) {
     renderTones(el, true);
     return;
   }
 
-  // Step 2: Quiz
-  if (WALK.step === 2) {
+  // Step 3: Quiz
+  if (WALK.step === 3) {
     renderQuiz(el, true);
     return;
   }
 
-  // Step 3: Done
+  // Step 4: Done
   const nextWk = DATA.weeks.find((x) => x.week === activeWeekNum() + 1);
   el.innerHTML = '<div class="panel center">' +
     walkRailHtml() +
@@ -517,10 +623,10 @@ function nextQuiz() {
   QUIZ.picked = null;
   if (QUIZ.idx >= QUIZ.qs.length) {
     QUIZ.done = true;
-    if (TAB === 'walk' && WALK.step === 2) {
+    if (TAB === 'walk' && WALK.step === 3) {
       WALK.quizRight = QUIZ.right;
       WALK.quizTotal = QUIZ.qs.length;
-      walkAdvanceStep(3);
+      walkAdvanceStep(4);
       return;
     }
     if (QUIZ.right / QUIZ.qs.length >= 0.7) chime('win');
@@ -664,7 +770,7 @@ function pushToneDigit(d) {
     TONE_SCORE.total++;
     if (ok) { TONE_SCORE.right++; TONE_SCORE.streak++; chime('right'); }
     else { TONE_SCORE.streak = 0; chime('wrong'); }
-    if (TAB === 'walk' && WALK.step === 1) {
+    if (TAB === 'walk' && WALK.step === 2) {
       WALK.toneDone++;
       if (ok) WALK.toneRight++;
     }
@@ -710,7 +816,7 @@ function renderTones(el, inWalk = false) {
   if (inWalk) bindWalkRail(el);
   document.getElementById('t-play')?.addEventListener('click', () => play(TONE_ITEM.audio));
   document.getElementById('t-back')?.addEventListener('click', () => { TONE_DIGITS = []; render(); });
-  document.getElementById('t-next')?.addEventListener('click', () => { if (walkDoneTone) walkAdvanceStep(2); else nextTone(); });
+  document.getElementById('t-next')?.addEventListener('click', () => { if (walkDoneTone) walkAdvanceStep(3); else nextTone(); });
   el.querySelectorAll('.tpad').forEach((b) => b.onclick = () => pushToneDigit(b.dataset.d));
 }
 
@@ -718,9 +824,17 @@ function renderTones(el, inWalk = false) {
 function renderCram(el) {
   const prog = loadProg();
   const base = filteredWords();
+  const grams = filteredGrammar();
   const q = CRAM_QUERY.trim().toLowerCase();
   const words = q ? base.filter((w) => w.word.includes(q) || w.pinyin.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q)) : base;
+  const gramHtml = grams.length
+    ? '<details style="margin-bottom:14px"><summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--fg)">Grammar patterns (' + grams.length + ')</summary>' +
+        '<div class="gram-list">' + grams.map((g) =>
+          '<div class="gram-card"><h3>' + esc(g.title) + '</h3><div class="gram-pat" lang="zh-Hans">' + esc(g.pattern) + '</div><p class="prose">' + esc(g.explanation) + '</p></div>'
+        ).join('') + '</div></details>'
+    : '';
   el.innerHTML = '<div class="panel">' +
+    gramHtml +
     '<div class="top-bar" style="margin-bottom:0"><strong style="color:var(--fg);font-size:15px">Word list (' + words.length + ')</strong>' +
     '<input type="search" id="cram-q" placeholder="Filter characters, pinyin, or English…" value="' + esc(CRAM_QUERY) + '"></div>' +
     '<div class="list">' + words.map((w, i) => {
@@ -909,8 +1023,8 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  const activeQuiz = (TAB === 'quiz' || (TAB === 'walk' && WALK.step === 2)) && QUIZ && !QUIZ.done;
-  const activeTones = (TAB === 'tones' || (TAB === 'walk' && WALK.step === 1)) && TONE_ITEM;
+  const activeQuiz = (TAB === 'quiz' || (TAB === 'walk' && WALK.step === 3)) && QUIZ && !QUIZ.done;
+  const activeTones = (TAB === 'tones' || (TAB === 'walk' && WALK.step === 2)) && TONE_ITEM;
   if (activeQuiz) {
     if (QUIZ.picked === null && (k === 'a' || k === 'b' || k === 'c')) { e.preventDefault(); pickQuiz('abc'.indexOf(k)); }
     else if (QUIZ.picked === null && (k === '1' || k === '2' || k === '3')) { e.preventDefault(); pickQuiz(Number(k) - 1); }
@@ -931,7 +1045,7 @@ document.addEventListener('keydown', (e) => {
     else if (!TONE_RESULT && k === 'backspace') { e.preventDefault(); TONE_DIGITS.pop(); render(); }
     else if (TONE_RESULT && k === 'enter') {
       e.preventDefault();
-      if (TAB === 'walk' && WALK.toneDone >= WALK.toneTarget) walkAdvanceStep(2);
+      if (TAB === 'walk' && WALK.toneDone >= WALK.toneTarget) walkAdvanceStep(3);
       else nextTone();
     }
   }

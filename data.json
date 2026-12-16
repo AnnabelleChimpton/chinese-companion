@@ -1,9 +1,9 @@
 {
   "meta": {
-    "generatedAt": "2026-12-15T15:27:12.070Z",
+    "generatedAt": "2026-12-16T02:40:37.412Z",
     "currentWeek": 1,
     "wordCount": 18,
-    "audioCount": 16
+    "audioCount": 18
   },
   "weeks": [
     {
@@ -18,9 +18,9 @@
       "pinyin": "nǐhǎo",
       "meaning": "hello; hi",
       "week": 1,
-      "tones": null,
-      "audio": null,
-      "audioCredit": "",
+      "tones": "23",
+      "audio": "audio/a8577.mp3",
+      "audioCredit": "Recording: Bakerkobe · Lingua Libre · CC BY-SA 4.0",
       "charNotes": [
         {
           "char": "你",
@@ -117,7 +117,7 @@
       "pinyin": "zàijiàn",
       "meaning": "goodbye",
       "week": 1,
-      "tones": null,
+      "tones": "44",
       "audio": "audio/a1081.mp3",
       "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
       "charNotes": [
@@ -137,7 +137,7 @@
       "pinyin": "xièxie",
       "meaning": "to thank; thanks; thank you",
       "week": 1,
-      "tones": null,
+      "tones": "45",
       "audio": "audio/a7378.mp3",
       "audioCredit": "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
       "charNotes": [
@@ -159,8 +159,8 @@
       "meaning": "you're welcome; don't mention it",
       "week": 1,
       "tones": null,
-      "audio": null,
-      "audioCredit": "",
+      "audio": "audio/a8572.mp3",
+      "audioCredit": "Recording: Assassas77 · Lingua Libre · CC BY-SA 4.0",
       "charNotes": [
         {
           "char": "不",
@@ -372,6 +372,44 @@
         }
       ],
       "example": null
+    }
+  ],
+  "grammar": [
+    {
+      "id": "word-order",
+      "week": 1,
+      "level": 1,
+      "title": "Basic word order",
+      "pattern": "Subject + Verb + Object",
+      "explanation": "The plain statement has the same order as English: who, does, what. Nothing in the verb changes for person, number or time; the same verb form is used for \"I\", \"she\" and \"they\", today and yesterday.",
+      "wikiUrl": "https://resources.allsetlearning.com/chinese/grammar/ASGETNCO"
+    },
+    {
+      "id": "shi",
+      "week": 1,
+      "level": 1,
+      "title": "Linking two nouns with 是",
+      "pattern": "A + 是 + B",
+      "explanation": "是 (shì) joins two nouns or noun phrases: \"A is B\". It is used for identity and category (a name, a job, a nationality), not to join a noun to an adjective.",
+      "wikiUrl": "https://resources.allsetlearning.com/chinese/grammar/ASGUN7RX"
+    },
+    {
+      "id": "ma",
+      "week": 1,
+      "level": 1,
+      "title": "Yes-no questions with 吗",
+      "pattern": "Statement + 吗？",
+      "explanation": "Adding 吗 (ma) to the end of a statement turns it into a yes-no question. The word order of the statement does not change.",
+      "wikiUrl": "https://resources.allsetlearning.com/chinese/grammar/ASGQ2AZA"
+    },
+    {
+      "id": "hen-adj",
+      "week": 1,
+      "level": 1,
+      "title": "Adjective sentences with 很",
+      "pattern": "Noun + 很 + Adjective",
+      "explanation": "A noun is described by putting an adjective after it, with no word for \"is\". In a plain statement an adverb normally stands before the adjective, most often 很 (hěn). There it is often weak, closer to a link than to \"very\".",
+      "wikiUrl": "https://resources.allsetlearning.com/chinese/grammar/ASG17BLH"
     }
   ],
   "resources": [
@@ -689,6 +727,8 @@
     "Meanings & pinyin: CC-CEDICT (CC BY-SA 4.0)",
     "Character notes: Dong Chinese (CC BY-SA 4.0) / Make Me a Hanzi (LGPL)",
     "Example sentences: Tatoeba (CC BY 2.0 FR)",
-    "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US"
+    "Recording: Bakerkobe · Lingua Libre · CC BY-SA 4.0",
+    "Recording: Yue Tan · Shtooka · CC BY-SA 3.0 US",
+    "Recording: Assassas77 · Lingua Libre · CC BY-SA 4.0"
   ]
 }
